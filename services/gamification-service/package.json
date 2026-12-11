@@ -1,0 +1,19 @@
+{
+  "name": "goin-gamification-service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Progress & Gamification Microservice (Node.js + Express + MySQL + Redis)",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.1",
+    "ioredis": "^5.4.1",
+    "mysql2": "^3.11.4"
+  }
+}
