@@ -1,0 +1,86 @@
+services:
+  gateway:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - frontend
+      - content-service
+      - gamification-service
+
+  frontend:
+    build:
+      context: ./frontend
+    expose:
+      - "80"
+
+  content-service:
+    build:
+      context: ./services/content-service
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      DB_CONNECTION: mysql
+      DB_HOST: db_content
+      DB_PORT: 3306
+      DB_DATABASE: db_content
+      DB_USERNAME: goin
+      DB_PASSWORD: goin_secret
+    depends_on:
+      - db_content
+    expose:
+      - "8001"
+
+  gamification-service:
+    build:
+      context: ./services/gamification-service
+    environment:
+      PORT: 8002
+      DB_HOST: db_progress
+      DB_PORT: 3306
+      DB_DATABASE: db_progress
+      DB_USER: goin
+      DB_PASSWORD: goin_secret
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      - db_progress
+      - redis
+    expose:
+      - "8002"
+
+  db_content:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: db_content
+      MYSQL_USER: goin
+      MYSQL_PASSWORD: goin_secret
+      MYSQL_ROOT_PASSWORD: root_secret
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_content_data:/var/lib/mysql
+
+  db_progress:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: db_progress
+      MYSQL_USER: goin
+      MYSQL_PASSWORD: goin_secret
+      MYSQL_ROOT_PASSWORD: root_secret
+    ports:
+      - "3308:3306"
+    volumes:
+      - db_progress_data:/var/lib/mysql
+      - ./services/gamification-service/sql/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+volumes:
+  db_content_data:
+  db_progress_data:
