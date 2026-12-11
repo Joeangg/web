@@ -21,6 +21,7 @@ services:
       context: ./services/content-service
     environment:
       APP_ENV: local
+      APP_KEY: base64:Z29pbmNvbnRlbnRzZXJ2aWNlZGV2ZWxvcG1lbnRrZXk=
       APP_DEBUG: "true"
       DB_CONNECTION: mysql
       DB_HOST: db_content

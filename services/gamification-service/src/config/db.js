@@ -12,6 +12,7 @@ export function getPool() {
       password: process.env.DB_PASSWORD || '',
       waitForConnections: true,
       connectionLimit: 10,
+      allowPublicKeyRetrieval: true,
     });
   }
   return pool;
