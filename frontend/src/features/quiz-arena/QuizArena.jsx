@@ -57,7 +57,11 @@ export function QuizArena({ lesson, onExit, onFinished }) {
     if (index + 1 >= challenges.length) {
       const score = Math.round((correctCount / challenges.length) * 100);
       completeLessonLocal(lesson.id, lesson.xp_reward);
-      await submitLessonCompletion(lesson.id, { score, correct_count: correctCount });
+      await submitLessonCompletion(lesson.id, {
+        score,
+        base_xp: lesson.xp_reward,
+        correct_count: correctCount,
+      });
       triggerConfetti();
       setIsDone(true);
       return;

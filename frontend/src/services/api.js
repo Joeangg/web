@@ -157,6 +157,17 @@ export async function fetchLesson(id) {
   }
 }
 
+export async function fetchProgress() {
+  try {
+    const res = await fetch(`${API_BASE}/progress/me`);
+    if (!res.ok) throw new Error('API unavailable');
+    const json = await res.json();
+    return json.data;
+  } catch {
+    return null;
+  }
+}
+
 export async function submitLessonCompletion(lessonId, payload) {
   try {
     const res = await fetch(`${API_BASE}/progress/lessons/${lessonId}/complete`, {
@@ -165,7 +176,8 @@ export async function submitLessonCompletion(lessonId, payload) {
       body: JSON.stringify(payload),
     });
     if (!res.ok) throw new Error('API unavailable');
-    return await res.json();
+    const json = await res.json();
+    return json.data;
   } catch {
     return null;
   }

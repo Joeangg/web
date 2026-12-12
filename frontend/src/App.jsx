@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Flame, Heart, Zap } from 'lucide-react';
-import { fetchCourseTree, fetchLesson } from './services/api';
+import { fetchCourseTree, fetchLesson, fetchProgress } from './services/api';
 import { useGameStore } from './store/useGameStore';
 import { SkillTree } from './features/skill-tree/SkillTree';
 import { LessonReader } from './features/lesson-reader/LessonReader';
@@ -11,11 +11,14 @@ export default function App() {
   const [activeLesson, setActiveLesson] = useState(null);
   const [mode, setMode] = useState('TREE'); // TREE | READER | QUIZ
 
-  const { totalXp, currentStreak, hearts } = useGameStore();
+  const { totalXp, currentStreak, hearts, setProgress } = useGameStore();
 
   useEffect(() => {
     fetchCourseTree('html-dasar').then(setCourse);
-  }, []);
+    fetchProgress().then((data) => {
+      if (data) setProgress(data);
+    });
+  }, [setProgress]);
 
   const handleSelectLesson = async (lessonId) => {
     const lesson = await fetchLesson(lessonId);
