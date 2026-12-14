@@ -7,14 +7,7 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api/v1/progress': {
-        target: 'http://localhost:8002',
-        changeOrigin: true,
-      },
-      '/api/v1/leaderboard': {
-        target: 'http://localhost:8002',
-        changeOrigin: true,
-      },
+      // Semua endpoint /api/v1 kini dilayani satu backend Laravel (content-service).
       '/api/v1': {
         target: 'http://localhost:8001',
         changeOrigin: true,

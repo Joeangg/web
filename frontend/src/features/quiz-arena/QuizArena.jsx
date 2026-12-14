@@ -62,6 +62,7 @@ export function QuizArena({ lesson, onExit, onFinished }) {
         score,
         base_xp: lesson.xp_reward,
         correct_count: correctCount,
+        hearts,
       });
       triggerConfetti();
       setIsDone(true);

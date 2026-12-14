@@ -1,43 +1,20 @@
-import { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import Lenis from 'lenis';
+import { motion } from 'framer-motion';
 import { Check, Lock, Play, Sparkles } from 'lucide-react';
 import { useGameStore } from '../../store/useGameStore';
 import { Pressable } from '../../components/ui/Pressable';
 
+const containerVariants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.08 } },
+};
+
+const nodeVariants = {
+  hidden: { opacity: 0, y: 18 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } },
+};
+
 export function SkillTree({ course, onSelectLesson }) {
-  const listRef = useRef(null);
   const completedLessonIds = useGameStore((s) => s.completedLessonIds);
-
-  useEffect(() => {
-    const lenis = new Lenis({ duration: 1.1, smoothWheel: true });
-    let rafId;
-    function raf(time) {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    }
-    rafId = requestAnimationFrame(raf);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      lenis.destroy();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!listRef.current) return;
-    const ctx = gsap.context(() => {
-      gsap.from('.skill-node', {
-        y: 18,
-        opacity: 0,
-        duration: 0.45,
-        stagger: 0.08,
-        ease: 'power2.out',
-      });
-    }, listRef);
-
-    return () => ctx.revert();
-  }, [course]);
 
   if (!course) return null;
 
@@ -53,7 +30,12 @@ export function SkillTree({ course, onSelectLesson }) {
   };
 
   return (
-    <div ref={listRef} className="mx-auto max-w-2xl space-y-8 pb-16">
+    <motion.div
+      variants={containerVariants}
+      initial="hidden"
+      animate="show"
+      className="mx-auto max-w-2xl space-y-8 pb-16"
+    >
       <div className="rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900/90 to-slate-950 p-6 shadow-xl shadow-slate-950/50">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-emerald-400">
           <Sparkles className="h-4 w-4" /> Jalur Belajar
@@ -78,6 +60,7 @@ export function SkillTree({ course, onSelectLesson }) {
               return (
                 <Pressable
                   key={lesson.id}
+                  variants={nodeVariants}
                   disabled={isLocked}
                   onClick={() => onSelectLesson(lesson.id)}
                   className={`skill-node group flex w-full max-w-sm items-center gap-4 rounded-2xl border-b-4 p-4 text-left cursor-pointer ${offsetClass} ${
@@ -115,6 +98,6 @@ export function SkillTree({ course, onSelectLesson }) {
           </div>
         </section>
       ))}
-    </div>
+    </motion.div>
   );
 }

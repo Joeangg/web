@@ -1,13 +1,11 @@
 {
   "name": "goin-platform",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Platform Belajar Coding (Duolingo x W3Schools) - Microservices Monorepo",
+  "description": "Platform Belajar Coding (Duolingo x W3Schools) - monorepo dengan satu backend Laravel",
   "scripts": {
     "dev": "npm --prefix frontend run dev",
     "dev:frontend": "npm --prefix frontend run dev",
-    "dev:gamification": "npm --prefix services/gamification-service run dev",
-    "build": "npm --prefix frontend run build",
-    "test": "npm --prefix services/gamification-service test"
+    "build": "npm --prefix frontend run build"
   }
 }

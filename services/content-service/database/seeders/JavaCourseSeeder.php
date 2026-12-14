@@ -643,6 +643,141 @@ class JavaCourseSeeder extends Seeder
                 'order_index' => 2,
             ],
         ]);
+
+        // ==========================================
+        // UNIT 6: TOPIK TAMBAHAN (ALA W3SCHOOLS)
+        // ==========================================
+        $unit6 = Unit::updateOrCreate(
+            ['course_id' => $course->id, 'order_index' => 6],
+            ['title' => 'Unit 6: Topik Tambahan Java']
+        );
+
+        $l18 = Lesson::updateOrCreate(
+            ['unit_id' => $unit6->id, 'order_index' => 1],
+            [
+                'title' => 'Switch, Break & Continue',
+                'summary_md' => "### Switch Statement\n`switch` memilih satu dari banyak cabang berdasarkan nilai sebuah variabel.\n\n- Tiap `case` diakhiri `break`; **tanpa break** eksekusi jatuh ke case berikutnya (*fall-through*).\n- `default` dijalankan bila tidak ada case yang cocok.\n\n**Break & Continue di loop:**\n- `break` menghentikan loop sepenuhnya.\n- `continue` melewati sisa iterasi saat ini dan lanjut ke iterasi berikutnya.",
+                'code_example' => "int hari = 3;\nswitch (hari) {\n    case 1:\n        System.out.println(\"Senin\");\n        break;\n    case 2:\n        System.out.println(\"Selasa\");\n        break;\n    default:\n        System.out.println(\"Bukan Senin/Selasa\");\n}\n\nfor (int i = 1; i <= 5; i++) {\n    if (i == 3) continue;\n    if (i == 5) break;\n    System.out.println(i);\n}",
+                'xp_reward' => 20,
+            ]
+        );
+        $this->seedChallenges($l18, [
+            [
+                'type' => 'PREDICT_OUTPUT',
+                'prompt' => 'Apa output dari switch berikut (perhatikan letak break)?',
+                'code_snippet' => "int x = 2;\nswitch (x) {\n    case 1:\n        System.out.println(\"Satu\");\n    case 2:\n        System.out.println(\"Dua\");\n    case 3:\n        System.out.println(\"Tiga\");\n        break;\n    default:\n        System.out.println(\"Nol\");\n}",
+                'options_json' => ['Dua lalu Tiga (dua baris)', 'Dua saja', 'Tiga saja', 'Error kompilasi'],
+                'correct_answer' => ['value' => 'Dua lalu Tiga (dua baris)'],
+                'explanation' => 'Tanpa break setelah case 2, terjadi fall-through sehingga case 3 juga ikut mencetak Tiga.',
+                'order_index' => 1,
+            ],
+            [
+                'type' => 'MULTIPLE_CHOICE',
+                'prompt' => 'Keyword manakah yang digunakan untuk melewati sisa iterasi saat ini dan langsung lanjut ke iterasi berikutnya?',
+                'code_snippet' => null,
+                'options_json' => ['continue', 'break', 'return', 'skip'],
+                'correct_answer' => ['value' => 'continue'],
+                'explanation' => 'continue melompati sisa body loop untuk iterasi tersebut, sedangkan break menghentikan loop.',
+                'order_index' => 2,
+            ],
+            [
+                'type' => 'FILL_BLANK',
+                'prompt' => 'Lengkapi blok switch yang dijalankan ketika tidak ada case yang cocok:',
+                'code_snippet' => "switch (kode) {\n    case 1: System.out.println(\"A\"); break;\n    ___:\n        System.out.println(\"Tidak dikenal\");\n        break;\n}",
+                'options_json' => ['default', 'else', 'catch', 'other'],
+                'correct_answer' => ['value' => 'default'],
+                'explanation' => 'Blok default pada switch berperan seperti else pada if-else.',
+                'order_index' => 3,
+            ],
+        ]);
+
+        $l19 = Lesson::updateOrCreate(
+            ['unit_id' => $unit6->id, 'order_index' => 2],
+            [
+                'title' => 'Math, Casting & Wrapper Class',
+                'summary_md' => "### Kelas Math\n- `Math.max(a, b)` / `Math.min(a, b)` — nilai terbesar/terkecil.\n- `Math.sqrt(x)` — akar kuadrat, `Math.pow(a, b)` — pangkat.\n- `Math.abs(x)` — nilai absolut.\n- `Math.random()` — angka acak antara `0.0` (inklusif) dan `1.0` (eksklusif).\n\n### Casting\n- Implisit: `int` otomatis naik ke `double`.\n- Eksplisit: `(int) 9.99` memotong desimal menjadi `9` (tidak dibulatkan).\n\n### Wrapper Class\n`Integer.parseInt(\"42\")` dan `Double.parseDouble(\"3.14\")` mengonversi teks menjadi angka.",
+                'code_example' => "System.out.println(Math.max(7, 3));\nSystem.out.println(Math.sqrt(25));\nSystem.out.println(Math.abs(-8));\nSystem.out.println((int) (Math.random() * 6) + 1);\n\ndouble harga = 9.99;\nint bulat = (int) harga;\nSystem.out.println(bulat);\n\nint umur = Integer.parseInt(\"42\");\nSystem.out.println(umur + 1);",
+                'xp_reward' => 20,
+            ]
+        );
+        $this->seedChallenges($l19, [
+            [
+                'type' => 'PREDICT_OUTPUT',
+                'prompt' => 'Apa hasil casting berikut?',
+                'code_snippet' => "double harga = 9.99;\nint bulat = (int) harga;\nSystem.out.println(bulat);",
+                'options_json' => ['9', '10', '9.99', 'Error kompilasi'],
+                'correct_answer' => ['value' => '9'],
+                'explanation' => 'Casting double ke int memotong bagian desimal (truncation), bukan membulatkan ke 10.',
+                'order_index' => 1,
+            ],
+            [
+                'type' => 'FILL_BLANK',
+                'prompt' => 'Lengkapi method wrapper untuk mengubah teks "25" menjadi int:',
+                'code_snippet' => 'int umur = Integer.___("25");',
+                'options_json' => ['parseInt', 'parse', 'valueOf', 'toInt'],
+                'correct_answer' => ['value' => 'parseInt'],
+                'explanation' => 'Integer.parseInt(String) mengonversi teks numerik menjadi primitif int.',
+                'order_index' => 2,
+            ],
+            [
+                'type' => 'MULTIPLE_CHOICE',
+                'prompt' => 'Rentang nilai apa yang dikembalikan Math.random()?',
+                'code_snippet' => null,
+                'options_json' => [
+                    'Acak antara 0.0 (inklusif) dan 1.0 (eksklusif)',
+                    'Acak antara 0 dan 100',
+                    'Selalu bilangan bulat',
+                    'Acak antara -1.0 dan 1.0',
+                ],
+                'correct_answer' => ['value' => 'Acak antara 0.0 (inklusif) dan 1.0 (eksklusif)'],
+                'explanation' => 'Math.random() mengembalikan double >= 0.0 dan < 1.0.',
+                'order_index' => 3,
+            ],
+        ]);
+
+        $l20 = Lesson::updateOrCreate(
+            ['unit_id' => $unit6->id, 'order_index' => 3],
+            [
+                'title' => 'HashSet & Iterator',
+                'summary_md' => "### HashSet\n`HashSet` adalah implementasi `Set` yang menyimpan **nilai unik**.\n\n- `add(x)` mengembalikan `false` bila elemen sudah ada (duplikat diabaikan).\n- `contains(x)` memeriksa keberadaan elemen.\n- `remove(x)` menghapus elemen.\n- `size()` menghitung jumlah elemen.\n\n**Perbedaan dengan ArrayList:** Set tidak menyimpan duplikat dan tidak menjamin urutan, sedangkan List berurutan dan boleh duplikat. Gunakan `Iterator` (atau for-each) untuk menelusuri anggota Set.",
+                'code_example' => "import java.util.HashSet;\n\nHashSet<String> tag = new HashSet<>();\ntag.add(\"java\");\ntag.add(\"oop\");\ntag.add(\"java\");\n\nSystem.out.println(tag.size());\nSystem.out.println(tag.contains(\"oop\"));\n\nfor (String t : tag) {\n    System.out.println(t);\n}",
+                'xp_reward' => 25,
+            ]
+        );
+        $this->seedChallenges($l20, [
+            [
+                'type' => 'PREDICT_OUTPUT',
+                'prompt' => 'Apa nilai yang dicetak oleh kode berikut?',
+                'code_snippet' => "HashSet<String> set = new HashSet<>();\nset.add(\"a\");\nset.add(\"b\");\nset.add(\"a\");\nset.add(\"c\");\nSystem.out.println(set.size());",
+                'options_json' => ['3', '4', '2', 'Error saat runtime'],
+                'correct_answer' => ['value' => '3'],
+                'explanation' => 'Elemen "a" yang kedua adalah duplikat sehingga diabaikan; jumlah anggota unik adalah 3.',
+                'order_index' => 1,
+            ],
+            [
+                'type' => 'MULTIPLE_CHOICE',
+                'prompt' => 'Apa perbedaan utama HashSet dibanding ArrayList?',
+                'code_snippet' => null,
+                'options_json' => [
+                    'HashSet tidak menyimpan duplikat dan tidak menjamin urutan',
+                    'HashSet selalu lebih lambat daripada ArrayList',
+                    'HashSet hanya bisa menyimpan angka',
+                    'ArrayList juga otomatis menghapus duplikat',
+                ],
+                'correct_answer' => ['value' => 'HashSet tidak menyimpan duplikat dan tidak menjamin urutan'],
+                'explanation' => 'Set menuntun keunikan elemen tanpa janji urutan; List menjaga urutan penyisipan dan mengizinkan duplikat.',
+                'order_index' => 2,
+            ],
+            [
+                'type' => 'FILL_BLANK',
+                'prompt' => 'Lengkapi method untuk memeriksa apakah sebuah nilai ada di dalam HashSet:',
+                'code_snippet' => "HashSet<String> set = new HashSet<>();\nset.add(\"java\");\nSystem.out.println(set.___(\"java\"));",
+                'options_json' => ['contains', 'has', 'includes', 'exists'],
+                'correct_answer' => ['value' => 'contains'],
+                'explanation' => 'Set memeriksa keanggotaan dengan method contains().',
+                'order_index' => 3,
+            ],
+        ]);
     }
 
     private function seedChallenges(Lesson $lesson, array $items): void

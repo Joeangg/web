@@ -1,6 +1,12 @@
-# Content & Auth Service (Laravel)
+# Backend Utama GOin (Laravel)
 
-Layanan backend untuk mengelola autentikasi pengguna (`Sanctum`) serta struktur materi (`courses`, `units`, `lessons`, `challenges`) pada database `db_content`.
+Satu-satunya service backend untuk platform GOin. Menangani:
+
+- **Autentikasi** (`Sanctum`)
+- **Konten materi** (`courses`, `units`, `lessons`, `challenges`)
+- **Progress & gamification** — XP, streak harian, hearts, riwayat lesson selesai, dan leaderboard
+
+Semua data disimpan di satu database utama (`db_content`) pada tabel `users`, `user_stats`, dan `lesson_completions`. Service Node.js/FastAPI, database `db_progress`, dan Redis yang sebelumnya terpisah sudah digabung ke sini dan tidak dipakai lagi.
 
 ## Menjalankan Secara Lokal
 ```bash
@@ -19,3 +25,8 @@ php artisan serve --port=8001
 - `GET /api/v1/courses`
 - `GET /api/v1/courses/{slug}/tree`
 - `GET /api/v1/lessons/{id}`
+- `GET /api/v1/progress/me`
+- `POST /api/v1/progress/lessons/{lessonId}/complete` — body: `{ score, base_xp, combo_bonus, correct_count, hearts }`
+- `GET /api/v1/leaderboard`
+
+Endpoint progres bekerja dengan atau tanpa Bearer token: tanpa login ia memakai user pertama/user tamu, sehingga frontend mode lokal bisa menyambungkannya satu per satu tanpa setup auth lebih dulu.
