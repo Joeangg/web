@@ -33,6 +33,38 @@ const FALLBACK_TREE = {
         { id: 9, unit_id: 2, title: 'Abstraction & Interface', xp_reward: 30, order_index: 5 },
       ],
     },
+    {
+      id: 3,
+      course_id: 1,
+      title: 'Unit 3: String, Input & Output',
+      order_index: 3,
+      lessons: [
+        { id: 10, unit_id: 3, title: 'String & Method Pentingnya', xp_reward: 20, order_index: 1 },
+        { id: 11, unit_id: 3, title: 'StringBuilder & Immutability', xp_reward: 20, order_index: 2 },
+        { id: 12, unit_id: 3, title: 'Input Keyboard dengan Scanner', xp_reward: 20, order_index: 3 },
+      ],
+    },
+    {
+      id: 4,
+      course_id: 1,
+      title: 'Unit 4: Collections & Exception Handling',
+      order_index: 4,
+      lessons: [
+        { id: 13, unit_id: 4, title: 'ArrayList — List Dinamis', xp_reward: 25, order_index: 1 },
+        { id: 14, unit_id: 4, title: 'HashMap — Pasangan Key-Value', xp_reward: 25, order_index: 2 },
+        { id: 15, unit_id: 4, title: 'Exception Handling (try-catch-finally)', xp_reward: 25, order_index: 3 },
+      ],
+    },
+    {
+      id: 5,
+      course_id: 1,
+      title: 'Unit 5: Java Modern (Lambda & Stream)',
+      order_index: 5,
+      lessons: [
+        { id: 16, unit_id: 5, title: 'Lambda & Functional Interface', xp_reward: 30, order_index: 1 },
+        { id: 17, unit_id: 5, title: 'Stream API (filter, map, collect)', xp_reward: 30, order_index: 2 },
+      ],
+    },
   ],
 };
 
@@ -354,6 +386,276 @@ const FALLBACK_LESSONS = {
         ],
         correct_answer: { value: 'Tidak dapat dibuat object-nya langsung dengan keyword new' },
         explanation: 'Abstract class hanya berfungsi sebagai cetak biru dasar bagi subclass-nya dan tidak bisa diinstansiasi langsung.',
+      },
+    ],
+  },
+  10: {
+    id: 10,
+    unit_id: 3,
+    title: 'String & Method Pentingnya',
+    summary_md:
+      '### String di Java\nString adalah object yang merepresentasikan kumpulan karakter.\n\n• equals() untuk membandingkan ISI string, bukan operator == yang membandingkan referensi memori.\n• length() mengembalikan jumlah karakter.\n• charAt(i) mengambil karakter pada indeks i (mulai dari 0).\n• substring(a, b) memotong string mulai indeks a sampai sebelum b.\n• indexOf(x) mencari posisi kemunculan pertama x.',
+    code_example:
+      'String nama = "Java";\nSystem.out.println(nama.length());\nSystem.out.println(nama.charAt(0));\nSystem.out.println(nama.substring(1, 3));\nSystem.out.println(nama.toUpperCase());\n\nString a = new String("Java");\nSystem.out.println(a.equals(nama));',
+    xp_reward: 20,
+    challenges: [
+      {
+        id: 21,
+        type: 'MULTIPLE_CHOICE',
+        prompt: 'Cara manakah yang BENAR untuk membandingkan isi dua String di Java?',
+        code_snippet: null,
+        options_json: ['s1.equals(s2)', 's1 == s2', 's1.compare(s2)', 's1 = s2'],
+        correct_answer: { value: 's1.equals(s2)' },
+        explanation: 'Operator == membandingkan referensi object, sedangkan equals() membandingkan isi karakternya.',
+      },
+      {
+        id: 22,
+        type: 'PREDICT_OUTPUT',
+        prompt: 'Apa output dari kode berikut?',
+        code_snippet: 'String s = "Belajar";\nSystem.out.println(s.substring(0, 3));',
+        options_json: ['Bel', 'Bela', 'ela', 'Error'],
+        correct_answer: { value: 'Bel' },
+        explanation: 'substring(0, 3) mengambil karakter indeks 0, 1, dan 2 karena indeks akhir bersifat exclusive.',
+      },
+      {
+        id: 23,
+        type: 'FILL_BLANK',
+        prompt: 'Lengkapi method untuk mengambil jumlah karakter pada sebuah String:',
+        code_snippet: 'String s = "OOP";\nSystem.out.println(s.___());',
+        options_json: ['length()', 'length', 'size', 'count'],
+        correct_answer: { value: 'length()' },
+        explanation: 'Pada String, panjang diambil dengan method length() — berbeda dengan array yang memakai field length.',
+      },
+    ],
+  },
+  11: {
+    id: 11,
+    unit_id: 3,
+    title: 'StringBuilder & Immutability',
+    summary_md:
+      '### String itu Immutable\nObject String di Java TIDAK bisa diubah (immutable). Setiap penyambungan membuat object String baru sehingga boros memori di dalam loop.\n\nStringBuilder adalah solusinya:\n• append(...) menambah konten tanpa membuat object baru terus-menerus.\n• reverse() membalik isi.\n• toString() mengonversi hasil akhir menjadi String.',
+    code_example:
+      'StringBuilder sb = new StringBuilder();\nsb.append("Go");\nsb.append("Java");\nsb.append("!");\nSystem.out.println(sb.toString());\nSystem.out.println(sb.reverse().toString());',
+    xp_reward: 20,
+    challenges: [
+      {
+        id: 24,
+        type: 'MULTIPLE_CHOICE',
+        prompt: 'Mengapa lebih baik memakai StringBuilder daripada operator + saat menyambung string di dalam loop?',
+        code_snippet: null,
+        options_json: [
+          'String immutable, penggabungan berulang membuat banyak object baru sehingga boros memori',
+          'StringBuilder otomatis membuat string menjadi uppercase',
+          'Operator + tidak bisa dipakai untuk String',
+          'StringBuilder membuat hasil penggabungan terenkripsi',
+        ],
+        correct_answer: {
+          value: 'String immutable, penggabungan berulang membuat banyak object baru sehingga boros memori',
+        },
+        explanation:
+          'Karena String immutable, operasi + di loop menghasilkan object baru tiap iterasi; StringBuilder memodifikasi buffer yang sama.',
+      },
+      {
+        id: 25,
+        type: 'PREDICT_OUTPUT',
+        prompt: 'Apa output dari kode berikut?',
+        code_snippet:
+          'StringBuilder sb = new StringBuilder("AB");\nsb.append("CD");\nSystem.out.println(sb.toString());',
+        options_json: ['ABCD', 'AB', 'CD', 'Error kompilasi'],
+        correct_answer: { value: 'ABCD' },
+        explanation: 'append menambahkan CD setelah AB di buffer yang sama, lalu toString mengembalikan ABCD.',
+      },
+    ],
+  },
+  12: {
+    id: 12,
+    unit_id: 3,
+    title: 'Input Keyboard dengan Scanner',
+    summary_md:
+      '### Kelas Scanner\njava.util.Scanner dipakai untuk membaca input pengguna lewat konsol.\n\n• new Scanner(System.in) membaca dari keyboard.\n• nextLine() membaca satu baris teks.\n• nextInt() / nextDouble() membaca angka.\n• Panggil close() saat selesai agar resource terbebas.',
+    code_example:
+      'import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        System.out.print("Nama: ");\n        String nama = sc.nextLine();\n        System.out.print("Umur: ");\n        int umur = sc.nextInt();\n        System.out.println("Halo " + nama + ", umur " + umur);\n        sc.close();\n    }\n}',
+    xp_reward: 20,
+    challenges: [
+      {
+        id: 26,
+        type: 'FILL_BLANK',
+        prompt: 'Lengkapi sumber input agar Scanner membaca dari keyboard:',
+        code_snippet: 'Scanner sc = new Scanner(___);',
+        options_json: ['System.in', 'System.out', 'keyboard', 'Console.in'],
+        correct_answer: { value: 'System.in' },
+        explanation: 'System.in adalah stream input standar (keyboard), sedangkan System.out adalah stream output.',
+      },
+      {
+        id: 27,
+        type: 'MULTIPLE_CHOICE',
+        prompt: 'Method Scanner manakah yang tepat untuk membaca satu baris teks penuh dari pengguna?',
+        code_snippet: null,
+        options_json: ['nextLine()', 'nextInt()', 'readLine()', 'getText()'],
+        correct_answer: { value: 'nextLine()' },
+        explanation: 'nextLine() membaca seluruh baris hingga tombol Enter ditekan.',
+      },
+    ],
+  },
+  13: {
+    id: 13,
+    unit_id: 4,
+    title: 'ArrayList — List Dinamis',
+    summary_md:
+      '### ArrayList\nArray biasa berukuran tetap; ArrayList berukuran DINAMIS dan hanya menyimpan reference type (mis. Integer, String).\n\n• add(x) menambah elemen.\n• get(i) mengambil elemen indeks ke-i.\n• remove(i) menghapus elemen.\n• size() mengembalikan jumlah elemen.\n• Bisa diiterasi dengan for-each.',
+    code_example:
+      'import java.util.ArrayList;\n\nArrayList<String> list = new ArrayList<>();\nlist.add("HTML");\nlist.add("CSS");\nlist.add("Java");\nSystem.out.println(list.size());\nSystem.out.println(list.get(1));\nlist.remove("CSS");\nfor (String item : list) {\n    System.out.println(item);\n}',
+    xp_reward: 25,
+    challenges: [
+      {
+        id: 28,
+        type: 'PREDICT_OUTPUT',
+        prompt: 'Apa output dari kode berikut?',
+        code_snippet:
+          'ArrayList<String> list = new ArrayList<>();\nlist.add("Satu");\nlist.add("Dua");\nlist.add("Tiga");\nSystem.out.println(list.get(2));',
+        options_json: ['Tiga', 'Dua', 'Satu', 'IndexOutOfBoundsException'],
+        correct_answer: { value: 'Tiga' },
+        explanation: 'Indeks ArrayList juga mulai dari 0, sehingga get(2) mengembalikan elemen ketiga yaitu Tiga.',
+      },
+      {
+        id: 29,
+        type: 'FILL_BLANK',
+        prompt: 'Lengkapi method untuk mengetahui jumlah elemen pada sebuah ArrayList:',
+        code_snippet: 'System.out.println(list.___());',
+        options_json: ['size', 'length', 'count', 'total'],
+        correct_answer: { value: 'size' },
+        explanation: 'Collection memakai method size(), bukan field length seperti array.',
+      },
+    ],
+  },
+  14: {
+    id: 14,
+    unit_id: 4,
+    title: 'HashMap — Pasangan Key-Value',
+    summary_md:
+      '### HashMap\nHashMap<K, V> menyimpan data sebagai pasangan key → value dengan pencarian sangat cepat.\n\n• put(k, v) menambah atau MENIMPA nilai lama jika key sudah ada.\n• get(k) mengambil nilai berdasarkan key (mengembalikan null jika tidak ada).\n• containsKey(k) memeriksa keberadaan key.\n• Iterasi entry dengan entrySet() dan Entry.getKey()/getValue().',
+    code_example:
+      'import java.util.HashMap;\n\nHashMap<String, Integer> stok = new HashMap<>();\nstok.put("Kopi", 10);\nstok.put("Teh", 5);\nstok.put("Kopi", 7);\nSystem.out.println(stok.get("Kopi"));\nSystem.out.println(stok.containsKey("Teh"));',
+    xp_reward: 25,
+    challenges: [
+      {
+        id: 30,
+        type: 'PREDICT_OUTPUT',
+        prompt: 'Apa output dari kode berikut?',
+        code_snippet:
+          'HashMap<String, Integer> m = new HashMap<>();\nm.put("x", 1);\nm.put("x", 99);\nSystem.out.println(m.get("x"));',
+        options_json: ['99', '1', '100', 'Error saat runtime'],
+        correct_answer: { value: '99' },
+        explanation: 'Key pada HashMap bersifat unik — put dengan key yang sama akan mengganti value lama.',
+      },
+      {
+        id: 31,
+        type: 'MULTIPLE_CHOICE',
+        prompt: 'Apa yang dikembalikan map.get("tidakAda") jika key tersebut tidak ada di dalam HashMap?',
+        code_snippet: null,
+        options_json: ['null', '0', 'false', 'Melempar exception'],
+        correct_answer: { value: 'null' },
+        explanation: 'get() mengembalikan null ketika key tidak ditemukan, bukan melempar error.',
+      },
+    ],
+  },
+  15: {
+    id: 15,
+    unit_id: 4,
+    title: 'Exception Handling (try-catch-finally)',
+    summary_md:
+      '### Exception\nException adalah error yang terjadi saat runtime. Java menyediakan mekanisme penanganannya:\n\n• try { } membungkus kode yang berisiko error.\n• catch (Exception e) { } menangkap dan menangani error.\n• finally { } SELALU dijalankan, baik error maupun tidak (cocok untuk cleanup).\n• Contoh error umum: ArithmeticException (bagi nol), NullPointerException, ArrayIndexOutOfBoundsException.',
+    code_example:
+      'public class Main {\n    public static void main(String[] args) {\n        try {\n            int hasil = 10 / 0;\n            System.out.println(hasil);\n        } catch (ArithmeticException e) {\n            System.out.println("Terjadi error: " + e.getMessage());\n        } finally {\n            System.out.println("Program tetap berjalan.");\n        }\n    }\n}',
+    xp_reward: 25,
+    challenges: [
+      {
+        id: 32,
+        type: 'PREDICT_OUTPUT',
+        prompt: 'Apa output dari kode berikut?',
+        code_snippet:
+          'try {\n    System.out.println("A");\n    int x = 5 / 0;\n    System.out.println("B");\n} catch (ArithmeticException e) {\n    System.out.println("C");\n} finally {\n    System.out.println("D");\n}',
+        options_json: ['A C D', 'A B D', 'A B C D', 'C D'],
+        correct_answer: { value: 'A C D' },
+        explanation:
+          'A tercetak, lalu 5/0 melempar ArithmeticException sehingga B dilewati, C dijalankan di catch, dan D selalu dijalankan oleh finally.',
+      },
+      {
+        id: 33,
+        type: 'FILL_BLANK',
+        prompt: 'Lengkapi blok untuk menangkap exception dari kode yang berisiko error:',
+        code_snippet: '___ {\n    int x = 10 / 0;\n} catch (Exception e) {\n    System.out.println("Aman");\n}',
+        options_json: ['try', 'catch', 'throw', 'finally'],
+        correct_answer: { value: 'try' },
+        explanation: 'Kode berisiko diletakkan dalam blok try; error ditangkap oleh catch.',
+      },
+    ],
+  },
+  16: {
+    id: 16,
+    unit_id: 5,
+    title: 'Lambda & Functional Interface',
+    summary_md:
+      '### Ekspresi Lambda (Java 8+)\nLambda adalah cara ringkas menulis anonymous function: (parameter) -> ekspresi.\n\n• Cocok untuk implementasi functional interface (interface dengan tepat satu method abstrak) seperti Runnable atau Comparator.\n• Contoh: Runnable r = () -> System.out.println("Hi");\n• Method reference Kelas::method adalah bentuk lebih ringkas dari lambda.',
+    code_example:
+      'import java.util.Arrays;\nimport java.util.List;\n\nList<String> nama = Arrays.asList("Budi", "Ani", "Citra");\nnama.sort((a, b) -> a.compareTo(b));\nnama.forEach(n -> System.out.println(n));',
+    xp_reward: 30,
+    challenges: [
+      {
+        id: 34,
+        type: 'FILL_BLANK',
+        prompt: 'Lengkapi operator pembentuk ekspresi lambda:',
+        code_snippet: 'Runnable r = () ___ System.out.println("Berjalan");',
+        options_json: ['->', '=>', '>>', '::'],
+        correct_answer: { value: '->' },
+        explanation: 'Java memakai tanda -> untuk memisahkan parameter lambda dengan body-nya.',
+      },
+      {
+        id: 35,
+        type: 'MULTIPLE_CHOICE',
+        prompt: 'Lambda hanya bisa mengimplementasikan interface dengan syarat tertentu. Apa syaratnya?',
+        code_snippet: null,
+        options_json: [
+          'Memiliki tepat satu method abstrak (functional interface)',
+          'Memiliki minimal tiga method',
+          'Merupakan interface extends class lain',
+          'Semua methodnya sudah static',
+        ],
+        correct_answer: { value: 'Memiliki tepat satu method abstrak (functional interface)' },
+        explanation:
+          'Lambda memetakan ke satu method abstrak, sehingga hanya functional interface yang bisa diimplementasikan langsung.',
+      },
+    ],
+  },
+  17: {
+    id: 17,
+    unit_id: 5,
+    title: 'Stream API (filter, map, collect)',
+    summary_md:
+      '### Stream API (Java 8+)\nStream memproses data secara deklaratif dan berantai (chaining).\n\n• .stream() mengubah collection menjadi stream.\n• .filter(x -> kondisi) menyaring elemen.\n• .map(x -> transformasi) mengubah tiap elemen.\n• .collect(Collectors.toList()) atau .toList() mengumpulkan hasil.\n• Operasi terminal lain: forEach, count, sum.',
+    code_example:
+      'import java.util.List;\nimport java.util.stream.Collectors;\n\nList<Integer> angka = List.of(1, 2, 3, 4, 5, 6);\n\nList<Integer> genapKaliDua = angka.stream()\n    .filter(n -> n % 2 == 0)\n    .map(n -> n * 2)\n    .collect(Collectors.toList());\n\nSystem.out.println(genapKaliDua);',
+    xp_reward: 30,
+    challenges: [
+      {
+        id: 36,
+        type: 'PREDICT_OUTPUT',
+        prompt: 'Apa isi list hasil dari kode berikut?',
+        code_snippet:
+          'List<Integer> data = List.of(1, 2, 3, 4);\nList<Integer> hasil = data.stream()\n    .filter(n -> n > 2)\n    .map(n -> n * 10)\n    .collect(Collectors.toList());\nSystem.out.println(hasil);',
+        options_json: ['[30, 40]', '[10, 20, 30, 40]', '[3, 4]', '[1, 2]'],
+        correct_answer: { value: '[30, 40]' },
+        explanation: 'filter menyisakan 3 dan 4, lalu map mengalikannya dengan 10 menjadi 30 dan 40.',
+      },
+      {
+        id: 37,
+        type: 'FILL_BLANK',
+        prompt: 'Lengkapi operasi stream untuk menyaring hanya elemen yang memenuhi kondisi:',
+        code_snippet:
+          'List<Integer> hasil = angka.stream()\n    .___(n -> n % 2 == 0)\n    .collect(Collectors.toList());',
+        options_json: ['filter', 'map', 'forEach', 'sorted'],
+        correct_answer: { value: 'filter' },
+        explanation: 'filter menerima Predicate untuk memilih elemen yang lolos ke tahap berikutnya.',
       },
     ],
   },
