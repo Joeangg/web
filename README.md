@@ -10,7 +10,12 @@ Platform belajar coding interaktif dengan **satu backend utama (Laravel)** dan f
 > Service gamifikasi Node.js terpisah, database `db_progress`, dan Redis sudah dihapus; logikanya berpindah ke `app/Services/GamificationService.php` dan tabel `user_stats` + `lesson_completions` pada `db_content`.
 
 ## Kurikulum
-Materi saat ini: **Java lengkap (38 lesson / 5 unit)** — Unit 1 Fundamental (sintaks & identifier, variabel & tipe data, konstanta & scope, operator aritmetika & logika, if/else, switch, while & do-while, for & nested loop, break/continue, array 1D & multidimensi, method, overloading & rekursi), Unit 2 String/Scanner/Math-casting-wrapper, Unit 3 OOP penuh (class/object/constructor, instance vs static, access modifier, encapsulation, this & constructor overloading, inheritance & super, polymorphism & overriding, overloading vs overriding, object casting & instanceof, abstract class, interface, enum), Unit 4 Collections & Exception (ArrayList, HashMap, HashSet & Iterator, try-catch-finally, throw/throws & custom exception), Unit 5 Java Modern (lambda & Stream API).
+Materi berbentuk **daftar pilihan (course picker)** di halaman awal. Materi yang tersedia:
+
+- **Java lengkap (38 lesson / 5 unit)** — Unit 1 Fundamental (sintaks & identifier, variabel & tipe data, konstanta & scope, operator aritmetika & logika, if/else, switch, while & do-while, for & nested loop, break/continue, array 1D & multidimensi, method, overloading & rekursi), Unit 2 String/Scanner/Math-casting-wrapper, Unit 3 OOP penuh (class/object/constructor, instance vs static, access modifier, encapsulation, this & constructor overloading, inheritance & super, polymorphism & overriding, overloading vs overriding, object casting & instanceof, abstract class, interface, enum), Unit 4 Collections & Exception (ArrayList, HashMap, HashSet & Iterator, try-catch-finally, throw/throws & custom exception), Unit 5 Java Modern (lambda & Stream API).
+- **Algoritma & Struktur Data** — slot materi berikutnya (Big-O, sorting/searching, stack, queue, linked list, tree, graph); tampil sebagai kartu "segera hadir" di daftar materi.
+
+Menambah materi baru cukup lewat: seeder course baru di Laravel (`slug` unik, unit/lesson/challenge seperti biasa) atau entry `FALLBACK_COURSES` + `FALLBACK_COURSE_DATA` di `frontend/src/services/api.js` untuk mode lokal.
 
 ## Mode Utama: Lokal Dulu
 Frontend dirancang *local-first*: `frontend/src/services/api.js` memuat data fallback lengkap (unit, lesson, challenge) dan Zustand menyimpan XP/streak/hearts di localStorage, sehingga alur belajar bisa dijalankan **tanpa service maupun database**. Endpoint Laravel (`/progress`, `/leaderboard`, dsb.) tinggal disambungkan satu per satu — panggilan API yang gagal otomatis jatuh ke data lokal.

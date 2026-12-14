@@ -1427,6 +1427,31 @@ const FALLBACK_LESSONS = {
   },
 };
 
+// ============================================================
+// DAFTAR MATERI (COURSE PICKER).
+// Tambahkan course baru di sini + kunci data pada
+// FALLBACK_COURSE_DATA agar langsung muncul sebagai pilihan.
+// ============================================================
+const FALLBACK_COURSES = [
+  {
+    id: 1,
+    slug: 'java-fundamental',
+    title: FALLBACK_TREE.title,
+    description: FALLBACK_TREE.description,
+    icon: FALLBACK_TREE.icon,
+    order_index: 1,
+  },
+];
+
+// Registri data materi per slug. Ketika materi "Algoritma & Struktur Data"
+// (atau materi lain) dibuat, cukup tambahkan entry { tree, lessons } baru.
+const FALLBACK_COURSE_DATA = {
+  'java-fundamental': {
+    tree: FALLBACK_TREE,
+    lessons: FALLBACK_LESSONS,
+  },
+};
+
 /**
  * MODE UTAMA: LOKAL DULU.
  * Semua fetch di bawah sengaja "best effort": kalau backend Laravel belum
@@ -1443,6 +1468,17 @@ function authHeaders() {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
+export async function fetchCourses() {
+  try {
+    const res = await fetch(`${API_BASE}/courses`);
+    if (!res.ok) throw new Error('API unavailable');
+    const json = await res.json();
+    return json.data;
+  } catch {
+    return FALLBACK_COURSES;
+  }
+}
+
 export async function fetchCourseTree(slug = 'java-fundamental') {
   try {
     const res = await fetch(`${API_BASE}/courses/${slug}/tree`);
@@ -1450,18 +1486,19 @@ export async function fetchCourseTree(slug = 'java-fundamental') {
     const json = await res.json();
     return json.data;
   } catch {
-    return FALLBACK_TREE;
+    return FALLBACK_COURSE_DATA[slug]?.tree ?? FALLBACK_TREE;
   }
 }
 
-export async function fetchLesson(id) {
+export async function fetchLesson(id, slug = 'java-fundamental') {
   try {
     const res = await fetch(`${API_BASE}/lessons/${id}`);
     if (!res.ok) throw new Error('API unavailable');
     const json = await res.json();
     return json.data;
   } catch {
-    return FALLBACK_LESSONS[id] ?? FALLBACK_LESSONS[1];
+    const local = FALLBACK_COURSE_DATA[slug]?.lessons ?? FALLBACK_LESSONS;
+    return local[id] ?? local[1] ?? Object.values(local)[0];
   }
 }
 

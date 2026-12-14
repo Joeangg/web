@@ -1,27 +1,39 @@
 import { useEffect, useState } from 'react';
 import { Flame, Heart, Zap } from 'lucide-react';
-import { fetchCourseTree, fetchLesson, fetchProgress } from './services/api';
+import { fetchCourses, fetchCourseTree, fetchLesson, fetchProgress } from './services/api';
 import { useGameStore } from './store/useGameStore';
+import { CoursePicker } from './features/course-picker/CoursePicker';
 import { SkillTree } from './features/skill-tree/SkillTree';
 import { LessonReader } from './features/lesson-reader/LessonReader';
 import { QuizArena } from './features/quiz-arena/QuizArena';
+import { TactileButton } from './components/ui/TactileButton';
 
 export default function App() {
+  const [courses, setCourses] = useState(null);
+  const [activeCourseSlug, setActiveCourseSlug] = useState('java-fundamental');
   const [course, setCourse] = useState(null);
   const [activeLesson, setActiveLesson] = useState(null);
-  const [mode, setMode] = useState('TREE'); // TREE | READER | QUIZ
+  const [mode, setMode] = useState('COURSES'); // COURSES | TREE | READER | QUIZ
 
   const { totalXp, currentStreak, hearts, setProgress } = useGameStore();
 
   useEffect(() => {
-    fetchCourseTree('java-fundamental').then(setCourse);
+    fetchCourses().then(setCourses);
     fetchProgress().then((data) => {
       if (data) setProgress(data);
     });
   }, [setProgress]);
 
+  const handleSelectCourse = async (slug) => {
+    setActiveCourseSlug(slug);
+    setCourse(null);
+    const tree = await fetchCourseTree(slug);
+    setCourse(tree);
+    setMode('TREE');
+  };
+
   const handleSelectLesson = async (lessonId) => {
-    const lesson = await fetchLesson(lessonId);
+    const lesson = await fetchLesson(lessonId, activeCourseSlug);
     setActiveLesson(lesson);
     setMode('READER');
   };
@@ -39,7 +51,7 @@ export default function App() {
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
           <button
             type="button"
-            onClick={() => setMode('TREE')}
+            onClick={() => setMode('COURSES')}
             className="btn-tactile cursor-pointer select-none rounded-xl px-2 py-1 text-xl font-black tracking-tight text-white hover:text-emerald-300"
           >
             GO<span className="text-emerald-400">in</span>
@@ -64,7 +76,21 @@ export default function App() {
 
       {/* Main Content */}
       <main className="mx-auto max-w-4xl px-4 pt-8">
-        {mode === 'TREE' && <SkillTree course={course} onSelectLesson={handleSelectLesson} />}
+        {mode === 'COURSES' && (
+          <CoursePicker courses={courses} onSelectCourse={handleSelectCourse} />
+        )}
+
+        {mode === 'TREE' && (
+          <div className="space-y-5">
+            <div className="flex justify-start">
+              <TactileButton variant="ghost" onClick={() => setMode('COURSES')} className="px-4 py-2 text-sm">
+                ← Semua Materi
+              </TactileButton>
+            </div>
+            <SkillTree course={course} onSelectLesson={handleSelectLesson} />
+          </div>
+        )}
+
         {mode === 'READER' && (
           <LessonReader
             lesson={activeLesson}
@@ -72,6 +98,7 @@ export default function App() {
             onStartQuiz={() => setMode('QUIZ')}
           />
         )}
+
         {mode === 'QUIZ' && (
           <QuizArena
             lesson={activeLesson}
