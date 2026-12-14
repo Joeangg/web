@@ -15,9 +15,9 @@ const cardVariants = {
 // Materi yang direncanakan tapi belum tersedia (placeholder UI).
 const UPCOMING_COURSES = [
   {
-    slug: 'algoritma-struktur-data',
-    title: 'Algoritma & Struktur Data',
-    description: 'Big-O, sorting, searching, stack, queue, linked list, tree, hingga graph — segera hadir.',
+    slug: 'materi-berikutnya',
+    title: 'Materi Berikutnya',
+    description: 'Kurikulum tambahan akan otomatis muncul sebagai kartu baru di daftar ini.',
     badge: 'Segera hadir',
   },
 ];
