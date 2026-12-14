@@ -11,7 +11,7 @@ export function LessonReader({ lesson, onBack, onStartQuiz }) {
       <button
         type="button"
         onClick={onBack}
-        className="inline-flex items-center gap-2 text-sm font-semibold text-slate-400 hover:text-white cursor-pointer"
+        className="btn-tactile inline-flex cursor-pointer select-none items-center gap-2 rounded-xl px-2 py-1.5 text-sm font-semibold text-slate-400 hover:bg-slate-800/70 hover:text-white"
       >
         <ArrowLeft className="h-4 w-4" /> Kembali ke Jalur Belajar
       </button>
@@ -26,16 +26,16 @@ export function LessonReader({ lesson, onBack, onStartQuiz }) {
 
         <h1 className="text-2xl font-extrabold text-white">{lesson.title}</h1>
 
-        <div className="whitespace-pre-line text-sm leading-relaxed text-slate-300">
+        <div className="whitespace-pre-line rounded-2xl border border-slate-800/80 bg-slate-950/60 p-4 text-sm leading-relaxed text-slate-300">
           {lesson.summary_md}
         </div>
 
         {lesson.code_example && (
           <div className="space-y-2">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Contoh Kode (Ala W3Schools)
+              Contoh Kode Java
             </h3>
-            <CodeBlock code={lesson.code_example} language="markup" allowPreview />
+            <CodeBlock code={lesson.code_example} language="java" />
           </div>
         )}
       </div>
@@ -45,6 +45,7 @@ export function LessonReader({ lesson, onBack, onStartQuiz }) {
           <Play className="h-4 w-4 fill-current" /> Mulai Latihan ({lesson.challenges?.length ?? 0} Soal)
         </TactileButton>
       </div>
+
     </PageTransition>
   );
 }

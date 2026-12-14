@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import Lenis from 'lenis';
 import { Check, Lock, Play, Sparkles } from 'lucide-react';
 import { useGameStore } from '../../store/useGameStore';
+import { Pressable } from '../../components/ui/Pressable';
 
 export function SkillTree({ course, onSelectLesson }) {
   const listRef = useRef(null);
@@ -53,7 +54,7 @@ export function SkillTree({ course, onSelectLesson }) {
 
   return (
     <div ref={listRef} className="mx-auto max-w-2xl space-y-8 pb-16">
-      <div className="rounded-3xl border border-slate-800 bg-slate-900/80 p-6 backdrop-blur">
+      <div className="rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900/90 to-slate-950 p-6 shadow-xl shadow-slate-950/50">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-emerald-400">
           <Sparkles className="h-4 w-4" /> Jalur Belajar
         </div>
@@ -70,22 +71,21 @@ export function SkillTree({ course, onSelectLesson }) {
           <div className="flex flex-col items-center gap-5 py-2">
             {unit.lessons.map((lesson, idx) => {
               const status = getStatus(lesson.id);
-              const offsetClass = idx % 2 === 0 ? '-translate-x-5' : 'translate-x-5';
+              const offsetClass = idx % 2 === 0 ? '-ml-4 sm:-ml-6' : 'ml-4 sm:ml-6';
               const isLocked = status === 'LOCKED';
               const isCompleted = status === 'COMPLETED';
 
               return (
-                <button
+                <Pressable
                   key={lesson.id}
-                  type="button"
                   disabled={isLocked}
                   onClick={() => onSelectLesson(lesson.id)}
-                  className={`skill-node group flex w-full max-w-sm items-center gap-4 rounded-2xl border-b-4 p-4 text-left transition-all ${offsetClass} ${
+                  className={`skill-node group flex w-full max-w-sm items-center gap-4 rounded-2xl border-b-4 p-4 text-left cursor-pointer ${offsetClass} ${
                     isCompleted
-                      ? 'border-emerald-700 bg-emerald-500/15 hover:bg-emerald-500/25 cursor-pointer'
+                      ? 'border-emerald-700 bg-emerald-500/15 hover:bg-emerald-500/25'
                       : isLocked
                         ? 'border-slate-800 bg-slate-900/60 opacity-55 cursor-not-allowed'
-                        : 'border-sky-600 bg-sky-500/20 hover:bg-sky-500/30 cursor-pointer ring-2 ring-sky-400/40'
+                        : 'border-sky-600 bg-sky-500/20 hover:bg-sky-500/30 ring-2 ring-sky-400/40'
                   }`}
                 >
                   <div
@@ -107,9 +107,9 @@ export function SkillTree({ course, onSelectLesson }) {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-bold text-white">{lesson.title}</p>
-                    <p className="text-xs text-slate-400">+{lesson.xp_reward} XP</p>
+                    <p className="text-xs font-semibold text-slate-400">+{lesson.xp_reward} XP</p>
                   </div>
-                </button>
+                </Pressable>
               );
             })}
           </div>

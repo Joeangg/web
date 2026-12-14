@@ -1,34 +1,78 @@
 import { useEffect, useRef, useState } from 'react';
 import Prism from 'prismjs';
+import 'prismjs/components/prism-clike';
+import 'prismjs/components/prism-java';
 import 'prismjs/components/prism-markup';
-import { Eye, Code2 } from 'lucide-react';
+import { Check, Copy, Eye, Code2 } from 'lucide-react';
 
-export function CodeBlock({ code, language = 'markup', allowPreview = false }) {
+export function CodeBlock({ code, language = 'java', allowPreview = false }) {
   const codeRef = useRef(null);
   const [showPreview, setShowPreview] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (codeRef.current && !showPreview) {
       Prism.highlightElement(codeRef.current);
     }
-  }, [code, showPreview]);
+  }, [code, language, showPreview]);
+
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), 1600);
+    return () => clearTimeout(t);
+  }, [copied]);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  };
 
   if (!code) return null;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-lg">
+    <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-lg shadow-slate-950/50">
       <div className="flex items-center justify-between border-b border-slate-800 px-4 py-2 text-xs text-slate-400">
-        <span className="font-mono uppercase tracking-wider">{language === 'markup' ? 'HTML' : language}</span>
-        {allowPreview && (
+        <span className="inline-flex items-center gap-1.5 font-mono uppercase tracking-wider">
+          <span
+            aria-hidden="true"
+            className={`h-2 w-2 rounded-full ${language === 'java' ? 'bg-red-500' : 'bg-sky-400'}`}
+          />
+          {language === 'markup' ? 'HTML' : language}
+        </span>
+
+        <div className="flex items-center gap-1.5">
+          {allowPreview && (
+            <button
+              type="button"
+              onClick={() => setShowPreview((v) => !v)}
+              className="btn-tactile cursor-pointer rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-medium text-emerald-400 hover:bg-slate-700"
+            >
+              <span className="inline-flex items-center gap-1.5">
+                {showPreview ? <Code2 className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                {showPreview ? 'Lihat Kode' : 'Try it Preview'}
+              </span>
+            </button>
+          )}
           <button
             type="button"
-            onClick={() => setShowPreview((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-medium text-emerald-400 hover:bg-slate-700 cursor-pointer"
+            onClick={handleCopy}
+            aria-label="Salin kode"
+            className="btn-tactile cursor-pointer rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-300 hover:bg-slate-700 hover:text-white"
           >
-            {showPreview ? <Code2 className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-            {showPreview ? 'Lihat Kode' : 'Try it Preview'}
+            <span className="inline-flex items-center gap-1.5">
+              {copied ? (
+                <Check className="h-3.5 w-3.5 text-emerald-400" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" />
+              )}
+              {copied ? 'Tersalin!' : 'Salin'}
+            </span>
           </button>
-        )}
+        </div>
       </div>
       {showPreview ? (
         <iframe

@@ -14,7 +14,7 @@ export default function App() {
   const { totalXp, currentStreak, hearts, setProgress } = useGameStore();
 
   useEffect(() => {
-    fetchCourseTree('html-dasar').then(setCourse);
+    fetchCourseTree('java-fundamental').then(setCourse);
     fetchProgress().then((data) => {
       if (data) setProgress(data);
     });
@@ -27,28 +27,34 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="relative min-h-screen overflow-hidden bg-slate-950 text-slate-100">
+      {/* Ambient background glows */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div className="absolute -top-44 left-1/2 h-80 w-[42rem] -translate-x-1/2 rounded-full bg-emerald-500/10 blur-3xl" />
+        <div className="absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-sky-500/10 blur-3xl" />
+      </div>
+
       {/* Top Navbar */}
-      <header className="sticky top-0 z-20 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md">
+      <header className="sticky top-0 z-20 border-b border-slate-800/80 bg-slate-950/80 shadow-lg shadow-slate-950/50 backdrop-blur-md">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
           <button
             type="button"
             onClick={() => setMode('TREE')}
-            className="text-xl font-black tracking-tight text-white cursor-pointer"
+            className="btn-tactile cursor-pointer select-none rounded-xl px-2 py-1 text-xl font-black tracking-tight text-white hover:text-emerald-300"
           >
             GO<span className="text-emerald-400">in</span>
           </button>
 
-          <div className="flex items-center gap-4 text-sm font-bold">
-            <div className="flex items-center gap-1.5 text-amber-400">
+          <div className="flex items-center gap-2 text-sm font-bold">
+            <div className="flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/70 px-2.5 py-1 text-amber-400 transition-colors hover:border-amber-500/40">
               <Flame className="h-4 w-4 fill-amber-400" />
               <span>{currentStreak}</span>
             </div>
-            <div className="flex items-center gap-1.5 text-sky-400">
+            <div className="flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/70 px-2.5 py-1 text-sky-400 transition-colors hover:border-sky-500/40">
               <Zap className="h-4 w-4 fill-sky-400" />
               <span>{totalXp} XP</span>
             </div>
-            <div className="flex items-center gap-1.5 text-rose-400">
+            <div className="flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/70 px-2.5 py-1 text-rose-400 transition-colors hover:border-rose-500/40">
               <Heart className="h-4 w-4 fill-rose-500" />
               <span>{hearts}</span>
             </div>

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, Heart, RotateCcw, Trophy, X, XCircle } from 'lucide-react';
 import { CodeBlock } from '../../components/code/CodeBlock';
 import { TactileButton } from '../../components/ui/TactileButton';
+import { Pressable } from '../../components/ui/Pressable';
 import { PageTransition, ShakeOnError, triggerConfetti } from '../../components/motion/MotionWrappers';
 import { useGameStore } from '../../store/useGameStore';
 import { submitLessonCompletion } from '../../services/api';
@@ -135,7 +136,7 @@ export function QuizArena({ lesson, onExit, onFinished }) {
           type="button"
           onClick={onExit}
           aria-label="Keluar kuis"
-          className="rounded-xl p-2 text-slate-400 hover:bg-slate-800 hover:text-white cursor-pointer"
+          className="btn-tactile cursor-pointer rounded-xl bg-slate-900/70 p-2 text-slate-400 hover:bg-slate-800 hover:text-white"
         >
           <X className="h-5 w-5" />
         </button>
@@ -171,7 +172,7 @@ export function QuizArena({ lesson, onExit, onFinished }) {
 
             <h2 className="text-lg font-bold text-white">{current.prompt}</h2>
 
-            {current.code_snippet && <CodeBlock code={current.code_snippet} language="markup" />}
+            {current.code_snippet && <CodeBlock code={current.code_snippet} language="java" />}
 
             {isOrderType ? (
               <div className="space-y-4">
@@ -180,14 +181,13 @@ export function QuizArena({ lesson, onExit, onFinished }) {
                     <span className="text-xs text-slate-500">Klik blok di bawah untuk menyusun urutan...</span>
                   ) : (
                     orderedTokens.map((tok) => (
-                      <button
+                      <Pressable
                         key={tok}
-                        type="button"
                         onClick={() => handleToggleToken(tok)}
-                        className="rounded-xl border-b-2 border-sky-700 bg-sky-500/20 px-3 py-1.5 font-mono text-xs font-bold text-sky-200 cursor-pointer"
+                        className="cursor-pointer rounded-xl border-b-2 border-sky-700 bg-sky-500/20 px-3 py-1.5 font-mono text-xs font-bold text-sky-200 hover:bg-sky-500/30"
                       >
                         {tok}
-                      </button>
+                      </Pressable>
                     ))
                   )}
                 </div>
@@ -196,19 +196,18 @@ export function QuizArena({ lesson, onExit, onFinished }) {
                   {current.options_json.map((tok) => {
                     const used = orderedTokens.includes(tok);
                     return (
-                      <button
+                      <Pressable
                         key={tok}
-                        type="button"
                         disabled={used || status !== 'IDLE'}
                         onClick={() => handleToggleToken(tok)}
-                        className={`rounded-xl border-b-2 px-3 py-2 font-mono text-xs font-bold transition ${
+                        className={`rounded-xl border-b-2 px-3 py-2 font-mono text-xs font-bold ${
                           used
-                            ? 'border-slate-800 bg-slate-800/40 text-slate-600'
+                            ? 'border-slate-800 bg-slate-800/40 text-slate-600 cursor-not-allowed'
                             : 'border-slate-950 bg-slate-800 text-slate-100 hover:bg-slate-700 cursor-pointer'
                         }`}
                       >
                         {tok}
-                      </button>
+                      </Pressable>
                     );
                   })}
                 </div>
@@ -218,19 +217,19 @@ export function QuizArena({ lesson, onExit, onFinished }) {
                 {current.options_json.map((option) => {
                   const isSelected = selected === option;
                   return (
-                    <button
+                    <Pressable
                       key={option}
-                      type="button"
                       disabled={status !== 'IDLE'}
                       onClick={() => setSelected(option)}
-                      className={`rounded-2xl border-2 p-4 text-left text-sm font-medium transition cursor-pointer ${
+                      whileHover={status !== 'IDLE' ? undefined : { scale: 1.01 }}
+                      className={`rounded-2xl border-2 p-4 text-left text-sm font-medium cursor-pointer ${
                         isSelected
-                          ? 'border-sky-400 bg-sky-500/15 text-white'
-                          : 'border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700'
+                          ? 'border-sky-400 bg-sky-500/15 text-white shadow-lg shadow-sky-500/20'
+                          : 'border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700 hover:text-white'
                       }`}
                     >
                       <span className="font-mono">{option}</span>
-                    </button>
+                    </Pressable>
                   );
                 })}
               </div>
