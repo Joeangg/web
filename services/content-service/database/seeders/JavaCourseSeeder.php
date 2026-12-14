@@ -78,9 +78,9 @@ class JavaCourseSeeder extends Seeder
         $l2 = Lesson::updateOrCreate(
             ['unit_id' => $u1->id, 'order_index' => 2],
             [
-                'title' => 'Sintaks, Komentar & Identifier',
-                'summary_md' => "### Sintaks Dasar\n- Java **case-sensitive**: `Nama` dan `nama` adalah dua hal berbeda.\n- Statement diakhiri `;`, blok dibungkus `{ }`.\n\n**Identifier (aturan penamaan)**\n- Boleh huruf, angka, underscore `_`, dan tanda `$`.\n- Tidak boleh diawali angka, tidak boleh memakai keyword (`class`, `int`, dll.).\n\n**Komentar**\n- `//` satu baris, `/* ... */` multi-baris, `/** ... */` dokumentasi (javadoc).",
-                'code_example' => "// Komentar satu baris\n/* Komentar\n   multi-baris */\n\npublic class Main {\n    public static void main(String[] args) {\n        int nilaiUjian = 90; // camelCase untuk variabel\n        String nama_depan = \"Budi\"; // snake_case juga sah\n        System.out.println(nilaiUjian);\n    }\n}",
+                'title' => 'Sintaks & Identifier',
+                'summary_md' => "### Sintaks Dasar\n- Java **case-sensitive**: `Nama` dan `nama` adalah dua hal berbeda.\n- Statement diakhiri `;`, blok dibungkus `{ }`.\n\n**Identifier (aturan penamaan)**\n- Boleh huruf, angka, underscore `_`, dan tanda `$`.\n- Tidak boleh diawali angka, tidak boleh memakai keyword (`class`, `int`, dll.).\n- Konvensi umum: variabel dan method memakai `camelCase`, class memakai `PascalCase`.",
+                'code_example' => "public class Main {\n    public static void main(String[] args) {\n        int nilaiUjian = 90;\n        String namaDepan = \"Budi\";\n        double rataRata = 87.5;\n        System.out.println(nilaiUjian);\n        System.out.println(namaDepan);\n        System.out.println(rataRata);\n    }\n}",
                 'xp_reward' => 15,
             ]
         );
@@ -95,12 +95,17 @@ class JavaCourseSeeder extends Seeder
                 'order_index' => 1,
             ],
             [
-                'type' => 'FILL_BLANK',
-                'prompt' => 'Lengkapi penanda komentar untuk beberapa baris sekaligus:',
-                'code_snippet' => "___ catatan pembuka ___\n    blok kode yang diabaikan\n*/",
-                'options_json' => ['/*', '//', '/**', '#'],
-                'correct_answer' => ['value' => '/*'],
-                'explanation' => 'Komentar multi-baris dibuka /* dan ditutup */.',
+                'type' => 'MULTIPLE_CHOICE',
+                'prompt' => 'Java bersifat case-sensitive. Apa artinya bagi variabel nilaiUjian dan nilaiujian?',
+                'code_snippet' => null,
+                'options_json' => [
+                    'Keduanya adalah dua variabel yang berbeda',
+                    'Keduanya variabel yang sama',
+                    'Salah satunya otomatis error',
+                    'Java menyeragamkan keduanya',
+                ],
+                'correct_answer' => ['value' => 'Keduanya adalah dua variabel yang berbeda'],
+                'explanation' => 'Huruf besar dan kecil dibedakan, sehingga penamaan harus konsisten.',
                 'order_index' => 2,
             ],
         ]);
@@ -149,7 +154,7 @@ class JavaCourseSeeder extends Seeder
             [
                 'title' => 'Konstanta (final) & Scope Variabel',
                 'summary_md' => "### Konstanta\nTambahkan keyword `final` untuk membuat nilai yang tidak bisa diubah:\n`final double PI = 3.14;`\n\n### Scope (Jangkauan)\n- Variabel hanya hidup di dalam blok tempat ia dideklarasikan.\n- Variabel di dalam `if`/loop tidak terlihat dari luar bloknya.",
-                'code_example' => "final int BATAS = 10;\n// BATAS = 20; // error: tidak boleh diubah\n\nint skor = 75;\nif (skor > 50) {\n    String status = \"Lulus\";\n    System.out.println(status);\n}\n// System.out.println(status); // error: di luar scope",
+                'code_example' => "final int BATAS = 10;\n\nint skor = 75;\nif (skor > 50) {\n    String status = \"Lulus\";\n    System.out.println(status);\n}",
                 'xp_reward' => 15,
             ]
         );
@@ -484,7 +489,7 @@ class JavaCourseSeeder extends Seeder
             [
                 'title' => 'Method Overloading & Rekursi',
                 'summary_md' => "### Overloading\nBeberapa method boleh bernama sama selama **daftar parameternya berbeda** (jumlah atau tipe).\n\n### Rekursi\nMethod yang memanggil dirinya sendiri. Wajib punya **base case** agar berhenti; tanpa itu terjadi StackOverflowError.",
-                'code_example' => "static int jumlah(int a, int b) { return a + b; }\nstatic double jumlah(double a, double b) { return a + b; }\nstatic int jumlah(int a, int b, int c) { return a + b + c; }\n\nstatic int faktorial(int n) {\n    if (n <= 1) return 1; // base case\n    return n * faktorial(n - 1);\n}",
+                'code_example' => "static int jumlah(int a, int b) { return a + b; }\nstatic double jumlah(double a, double b) { return a + b; }\nstatic int jumlah(int a, int b, int c) { return a + b + c; }\n\nstatic int faktorial(int n) {\n    if (n <= 1) return 1;\n    return n * faktorial(n - 1);\n}",
                 'xp_reward' => 25,
             ]
         );
@@ -942,7 +947,7 @@ class JavaCourseSeeder extends Seeder
             [
                 'title' => 'Overloading vs Overriding',
                 'summary_md' => "### Dua Jenis Polimorfisme\n- **Overloading** (compile-time): nama method sama, parameter berbeda dalam satu class.\n- **Overriding** (runtime): method warisan ditulis ulang dengan signature sama di subclass.\n\nOverload diselesaikan saat kompilasi; override diselesaikan saat program berjalan.",
-                'code_example' => "class Kalkulator {\n    int hitung(int a, int b) { return a + b; }            // overload 1\n    int hitung(int a, int b, int c) { return a + b + c; } // overload 2\n}\n\nclass Hewan {\n    void suara() { System.out.println(\"...\"); }\n}\nclass Anjing extends Hewan {\n    @Override\n    void suara() { System.out.println(\"Guk!\"); } // override\n}",
+                'code_example' => "class Kalkulator {\n    int hitung(int a, int b) { return a + b; }\n    int hitung(int a, int b, int c) { return a + b + c; }\n}\n\nclass Hewan {\n    void suara() { System.out.println(\"...\"); }\n}\nclass Anjing extends Hewan {\n    @Override\n    void suara() { System.out.println(\"Guk!\"); }\n}",
                 'xp_reward' => 25,
             ]
         );

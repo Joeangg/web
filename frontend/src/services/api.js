@@ -21,7 +21,7 @@ const FALLBACK_TREE = {
       order_index: 1,
       lessons: [
         { id: 1, unit_id: 1, title: 'Struktur Program & Hello World', xp_reward: 15, order_index: 1 },
-        { id: 2, unit_id: 1, title: 'Sintaks, Komentar & Identifier', xp_reward: 15, order_index: 2 },
+        { id: 2, unit_id: 1, title: 'Sintaks & Identifier', xp_reward: 15, order_index: 2 },
         { id: 3, unit_id: 1, title: 'Variabel & Tipe Data', xp_reward: 15, order_index: 3 },
         { id: 4, unit_id: 1, title: 'Konstanta (final) & Scope Variabel', xp_reward: 15, order_index: 4 },
         { id: 5, unit_id: 1, title: 'Operator Aritmetika & Assignment', xp_reward: 20, order_index: 5 },
@@ -155,11 +155,11 @@ const FALLBACK_LESSONS = {
   2: {
     id: 2,
     unit_id: 1,
-    title: 'Sintaks, Komentar & Identifier',
+    title: 'Sintaks & Identifier',
     summary_md:
-      '### Sintaks Dasar\n• Java case-sensitive: Nama dan nama adalah dua hal berbeda.\n• Statement diakhiri ; dan blok dibungkus { }.\n\n### Identifier (aturan penamaan)\n• Boleh huruf, angka, underscore _, dan tanda $.\n• Tidak boleh diawali angka dan tidak boleh memakai keyword (class, int, dll).\n\n### Komentar\n• // satu baris, /* ... */ multi-baris, /** ... */ dokumentasi (javadoc).',
+      '### Sintaks Dasar\n• Java case-sensitive: Nama dan nama adalah dua hal berbeda.\n• Statement diakhiri ; dan blok dibungkus { }.\n\n### Identifier (aturan penamaan)\n• Boleh huruf, angka, underscore _, dan tanda $.\n• Tidak boleh diawali angka dan tidak boleh memakai keyword (class, int, dll).\n• Konvensi umum: variabel dan method memakai camelCase, class memakai PascalCase.',
     code_example:
-      '// Komentar satu baris\n/* Komentar\n   multi-baris */\n\npublic class Main {\n    public static void main(String[] args) {\n        int nilaiUjian = 90;\n        System.out.println(nilaiUjian);\n    }\n}',
+      'public class Main {\n    public static void main(String[] args) {\n        int nilaiUjian = 90;\n        String namaDepan = "Budi";\n        double rataRata = 87.5;\n        System.out.println(nilaiUjian);\n        System.out.println(namaDepan);\n        System.out.println(rataRata);\n    }\n}',
     xp_reward: 15,
     challenges: [
       {
@@ -173,12 +173,17 @@ const FALLBACK_LESSONS = {
       },
       {
         id: 5,
-        type: 'FILL_BLANK',
-        prompt: 'Lengkapi penanda komentar untuk beberapa baris sekaligus:',
-        code_snippet: '___\n    blok kode yang diabaikan\n*/',
-        options_json: ['/*', '//', '/**', '#'],
-        correct_answer: { value: '/*' },
-        explanation: 'Komentar multi-baris dibuka /* dan ditutup */.',
+        type: 'MULTIPLE_CHOICE',
+        prompt: 'Java bersifat case-sensitive. Apa artinya bagi variabel nilaiUjian dan nilaiujian?',
+        code_snippet: null,
+        options_json: [
+          'Keduanya adalah dua variabel yang berbeda',
+          'Keduanya variabel yang sama',
+          'Salah satunya otomatis error',
+          'Java menyeragamkan keduanya',
+        ],
+        correct_answer: { value: 'Keduanya adalah dua variabel yang berbeda' },
+        explanation: 'Huruf besar dan kecil dibedakan, sehingga penamaan harus konsisten.',
       },
     ],
   },
@@ -228,7 +233,7 @@ const FALLBACK_LESSONS = {
     summary_md:
       '### Konstanta\nTambahkan keyword final untuk membuat nilai yang tidak bisa diubah: final double PI = 3.14;\n\n### Scope (Jangkauan)\n• Variabel hanya hidup di dalam blok tempat ia dideklarasikan.\n• Variabel di dalam if/loop tidak terlihat dari luar bloknya.',
     code_example:
-      'final int BATAS = 10;\n// BATAS = 20; // error: tidak boleh diubah\n\nint skor = 75;\nif (skor > 50) {\n    String status = "Lulus";\n    System.out.println(status);\n}\n// System.out.println(status); // error: di luar scope',
+      'final int BATAS = 10;\n\nint skor = 75;\nif (skor > 50) {\n    String status = "Lulus";\n    System.out.println(status);\n}',
     xp_reward: 15,
     challenges: [
       {
@@ -571,7 +576,7 @@ const FALLBACK_LESSONS = {
     summary_md:
       '### Overloading\nBeberapa method boleh bernama sama selama daftar parameternya berbeda (jumlah atau tipe).\n\n### Rekursi\nMethod yang memanggil dirinya sendiri. Wajib punya base case agar berhenti; tanpa itu terjadi StackOverflowError.',
     code_example:
-      'static int jumlah(int a, int b) { return a + b; }\nstatic double jumlah(double a, double b) { return a + b; }\nstatic int jumlah(int a, int b, int c) { return a + b + c; }\n\nstatic int faktorial(int n) {\n    if (n <= 1) return 1; // base case\n    return n * faktorial(n - 1);\n}',
+      'static int jumlah(int a, int b) { return a + b; }\nstatic double jumlah(double a, double b) { return a + b; }\nstatic int jumlah(int a, int b, int c) { return a + b + c; }\n\nstatic int faktorial(int n) {\n    if (n <= 1) return 1;\n    return n * faktorial(n - 1);\n}',
     xp_reward: 25,
     challenges: [
       {
