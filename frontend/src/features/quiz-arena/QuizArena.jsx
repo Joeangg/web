@@ -76,8 +76,13 @@ export function QuizArena({ lesson, onExit, onFinished }) {
 
   if (hearts <= 0 && !isDone) {
     return (
-      <PageTransition className="mx-auto max-w-lg rounded-3xl border border-rose-500/40 bg-slate-900 p-8 text-center space-y-5">
-        <XCircle className="mx-auto h-14 w-14 text-rose-400" />
+      <PageTransition className="mx-auto max-w-lg rounded-3xl border border-rose-500/40 bg-slate-900/80 p-8 text-center space-y-5 shadow-2xl shadow-rose-950/40 backdrop-blur-md">
+        <motion.div
+          animate={{ y: [0, -8, 0] }}
+          transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}
+        >
+          <XCircle className="mx-auto h-14 w-14 text-rose-400 drop-shadow-[0_0_16px_rgba(244,63,94,0.45)]" />
+        </motion.div>
         <h2 className="text-2xl font-extrabold text-white">Nyawa Habis!</h2>
         <p className="text-sm text-slate-400">
           Jangan menyerah — ulangi lagi materi ringkasnya dan coba kembali.
@@ -112,8 +117,13 @@ export function QuizArena({ lesson, onExit, onFinished }) {
   if (isDone) {
     const accuracy = Math.round((correctCount / Math.max(1, challenges.length)) * 100);
     return (
-      <PageTransition className="mx-auto max-w-lg rounded-3xl border border-emerald-500/40 bg-slate-900 p-8 text-center space-y-5">
-        <Trophy className="mx-auto h-16 w-16 text-amber-400" />
+      <PageTransition className="mx-auto max-w-lg rounded-3xl border border-emerald-500/40 bg-slate-900/80 p-8 text-center space-y-5 shadow-2xl shadow-emerald-950/40 backdrop-blur-md">
+        <motion.div
+          animate={{ y: [0, -10, 0], rotate: [0, -4, 4, 0] }}
+          transition={{ repeat: Infinity, duration: 2, ease: 'easeInOut' }}
+        >
+          <Trophy className="mx-auto h-16 w-16 text-amber-400 drop-shadow-[0_0_24px_rgba(251,191,36,0.45)]" />
+        </motion.div>
         <h2 className="text-2xl font-extrabold text-white">Lesson Selesai!</h2>
         <p className="text-sm text-slate-300">
           Akurasi: <span className="font-bold text-emerald-400">{accuracy}%</span> · Kamu mendapatkan{' '}
@@ -142,18 +152,29 @@ export function QuizArena({ lesson, onExit, onFinished }) {
           <X className="h-5 w-5" />
         </button>
 
-        <div className="h-3.5 flex-1 overflow-hidden rounded-full bg-slate-800">
+        <div className="h-3.5 flex-1 overflow-hidden rounded-full bg-slate-800 ring-1 ring-inset ring-white/5">
           <motion.div
-            className="h-full rounded-full bg-emerald-500"
+            className="h-full rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-500"
             initial={{ width: 0 }}
             animate={{ width: `${progressPct}%` }}
             transition={{ type: 'spring', stiffness: 220, damping: 24 }}
           />
         </div>
 
+        <span className="w-9 text-right text-xs font-black text-emerald-300">
+          {Math.round(progressPct)}%
+        </span>
+
         <div className="flex items-center gap-1.5 font-bold text-rose-400">
           <Heart className="h-5 w-5 fill-rose-500" />
-          <span>{hearts}</span>
+          <motion.span
+            key={hearts}
+            initial={{ scale: 0.5, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 500, damping: 20 }}
+          >
+            {hearts}
+          </motion.span>
         </div>
       </div>
 
@@ -166,7 +187,7 @@ export function QuizArena({ lesson, onExit, onFinished }) {
           exit={{ opacity: 0, x: -24 }}
           transition={{ duration: 0.2 }}
         >
-          <ShakeOnError shake={shake} className="rounded-3xl border border-slate-800 bg-slate-900 p-6 space-y-5">
+          <ShakeOnError shake={shake} className="glass-card rounded-3xl p-6 space-y-5">
             <span className="inline-block rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-300">
               {current.type.replace('_', ' ')}
             </span>
@@ -215,7 +236,7 @@ export function QuizArena({ lesson, onExit, onFinished }) {
               </div>
             ) : (
               <div className="grid gap-3">
-                {current.options_json.map((option) => {
+                {current.options_json.map((option, optIdx) => {
                   const isSelected = selected === option;
                   return (
                     <Pressable
@@ -229,7 +250,18 @@ export function QuizArena({ lesson, onExit, onFinished }) {
                           : 'border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700 hover:text-white'
                       }`}
                     >
-                      <span className="font-mono">{option}</span>
+                      <span className="flex items-center gap-3">
+                        <span
+                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-black ${
+                            isSelected
+                              ? 'bg-sky-400 text-slate-950 shadow-lg shadow-sky-500/40'
+                              : 'bg-slate-800 text-slate-400'
+                          }`}
+                        >
+                          {String.fromCharCode(65 + optIdx)}
+                        </span>
+                        <span className="font-mono">{option}</span>
+                      </span>
                     </Pressable>
                   );
                 })}
@@ -252,8 +284,8 @@ export function QuizArena({ lesson, onExit, onFinished }) {
           animate={{ opacity: 1, y: 0 }}
           className={`rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
             status === 'CORRECT'
-              ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200'
-              : 'border-rose-500/40 bg-rose-500/15 text-rose-200'
+              ? 'border-emerald-500/40 bg-gradient-to-r from-emerald-500/20 via-teal-500/10 to-transparent text-emerald-200'
+              : 'border-rose-500/40 bg-gradient-to-r from-rose-500/20 via-rose-500/10 to-transparent text-rose-200'
           }`}
         >
           <div className="flex items-start gap-3">

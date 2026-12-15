@@ -34,8 +34,8 @@ export function CodeBlock({ code, language = 'java', allowPreview = false }) {
   if (!code) return null;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-lg shadow-slate-950/50">
-      <div className="flex items-center justify-between border-b border-slate-800 px-4 py-2 text-xs text-slate-400">
+    <div className="overflow-hidden rounded-2xl border border-white/10 bg-slate-900/80 shadow-2xl shadow-slate-950/60 backdrop-blur-md">
+      <div className="flex items-center justify-between border-b border-white/10 bg-slate-950/60 px-4 py-2 text-xs text-slate-400">
         <span className="inline-flex items-center gap-1.5 font-mono uppercase tracking-wider">
           <span
             aria-hidden="true"
