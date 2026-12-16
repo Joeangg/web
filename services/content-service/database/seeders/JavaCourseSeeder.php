@@ -531,7 +531,7 @@ class JavaCourseSeeder extends Seeder
             ['unit_id' => $u2->id, 'order_index' => 1],
             [
                 'title' => 'String & Method Pentingnya',
-                'summary_md' => "### String di Java\nString adalah object yang merepresentasikan kumpulan karakter.\n\n- Gunakan `equals()` untuk membandingkan **isi** string, bukan operator `==` (yang membandingkan referensi memori).\n- `length()` jumlah karakter, `charAt(i)` karakter indeks ke-i, `indexOf(x)` posisi pertama `x`.\n- `substring(a, b)` memotong dari indeks a sampai sebelum b.\n- `toUpperCase()/toLowerCase()`, `trim()`, `replace(a, b)`, `split(\" \")`.",
+                'summary_md' => "### String di Java\nString adalah object yang merepresentasikan kumpulan karakter.\n\n- Gunakan `equals()` untuk membandingkan **isi** string, bukan operator `==` (yang membandingkan referensi memori).\n- `length()` jumlah karakter, `charAt(i)` karakter indeks ke-i, `indexOf(x)` posisi pertama `x`.\n- `substring(a, b)` memotong dari indeks a sampai sebelum b.\n- `toUpperCase()/toLowerCase()`, `trim()`, `replace(a, b)`, `split(\\\" \\\")`.",
                 'code_example' => "String nama = \"Java\";\nSystem.out.println(nama.length());\nSystem.out.println(nama.charAt(0));\nSystem.out.println(nama.substring(1, 3));\nSystem.out.println(nama.toUpperCase());\n\nString a = new String(\"Java\");\nSystem.out.println(a.equals(nama));",
                 'xp_reward' => 20,
             ]
@@ -635,7 +635,7 @@ class JavaCourseSeeder extends Seeder
             ['unit_id' => $u2->id, 'order_index' => 4],
             [
                 'title' => 'Math, Casting & Wrapper Class',
-                'summary_md' => "### Kelas Math\n- `Math.max(a, b)` / `Math.min(a, b)` — nilai terbesar/terkecil.\n- `Math.sqrt(x)` — akar kuadrat, `Math.pow(a, b)` — pangkat.\n- `Math.abs(x)` — nilai absolut.\n- `Math.random()` — angka acak antara `0.0` (inklusif) dan `1.0` (eksklusif).\n\n### Casting\n- Implisit: `int` otomatis naik ke `double`.\n- Eksplisit: `(int) 9.99` memotong desimal menjadi `9` (tidak dibulatkan).\n\n### Wrapper Class\n`Integer.parseInt(\"42\")` dan `Double.parseDouble(\"3.14\")` mengonversi teks menjadi angka.",
+                'summary_md' => "### Kelas Math\n- `Math.max(a, b)` / `Math.min(a, b)` — nilai terbesar/terkecil.\n- `Math.sqrt(x)` — akar kuadrat, `Math.pow(a, b)` — pangkat.\n- `Math.abs(x)` — nilai absolut.\n- `Math.random()` — angka acak antara `0.0` (inklusif) dan `1.0` (eksklusif).\n\n### Casting\n- Implisit: `int` otomatis naik ke `double`.\n- Eksplisit: `(int) 9.99` memotong desimal menjadi `9` (tidak dibulatkan).\n\n### Wrapper Class\n`Integer.parseInt(\\\"42\\\")` dan `Double.parseDouble(\\\"3.14\\\")` mengonversi teks menjadi angka.",
                 'code_example' => "System.out.println(Math.max(7, 3));\nSystem.out.println(Math.sqrt(25));\nSystem.out.println(Math.abs(-8));\nSystem.out.println((int) (Math.random() * 6) + 1);\n\ndouble harga = 9.99;\nint bulat = (int) harga;\nSystem.out.println(bulat);\n\nint umur = Integer.parseInt(\"42\");\nSystem.out.println(umur + 1);",
                 'xp_reward' => 25,
             ]
@@ -1254,7 +1254,7 @@ class JavaCourseSeeder extends Seeder
             ['unit_id' => $u4->id, 'order_index' => 5],
             [
                 'title' => 'throw, throws & Custom Exception',
-                'summary_md' => "### Melempar Exception\n- `throw new IllegalStateException("...")` melempar exception secara manual.\n- `throws` pada signature method menyatakan exception yang mungkin lolos ke pemanggil.\n\n### Custom Exception\nBuat class turunan `Exception` (checked) atau `RuntimeException` (unchecked) lalu lempar dengan `throw`.",
+                'summary_md' => "### Melempar Exception\n- `throw new IllegalStateException(\\\"...\\\")` melempar exception secara manual.\n- `throws` pada signature method menyatakan exception yang mungkin lolos ke pemanggil.\n\n### Custom Exception\nBuat class turunan `Exception` (checked) atau `RuntimeException` (unchecked) lalu lempar dengan `throw`.",
                 'code_example' => "class SaldoKurangException extends Exception {\n    SaldoKurangException(String pesan) {\n        super(pesan);\n    }\n}\n\nclass Bank {\n    void tarik(double jumlah) throws SaldoKurangException {\n        if (jumlah > 1000) {\n            throw new SaldoKurangException(\"Saldo tidak cukup\");\n        }\n    }\n}",
                 'xp_reward' => 30,
             ]
@@ -1297,7 +1297,7 @@ class JavaCourseSeeder extends Seeder
             ['unit_id' => $u5->id, 'order_index' => 1],
             [
                 'title' => 'Lambda & Functional Interface',
-                'summary_md' => "### Ekspresi Lambda (Java 8+)\nLambda adalah cara ringkas menulis *anonymous function*: `(parameter) -> ekspresi`.\n\n- Cocok untuk implementasi **functional interface** (interface dengan tepat satu method abstrak) seperti `Runnable` atau `Comparator`.\n- Method reference `Kelas::method` adalah bentuk lebih ringkas dari lambda.",
+                'summary_md' => "### Ekspresi Lambda (Java 8+)\nLambda adalah cara ringkas menulis *anonymous function*: `(parameter) -> ekspresi`.\n\n- Cocok untuk implementasi **functional interface** (interface dengan tepat satu method abstrak) seperti `Runnable` atau `Comparator`.\n- Contoh: `Runnable r = () -> System.out.println(\\\"Hi\\\");`\n- Method reference `Kelas::method` adalah bentuk lebih ringkas dari lambda.",
                 'code_example' => "import java.util.Arrays;\nimport java.util.List;\n\nList<String> nama = Arrays.asList(\"Budi\", \"Ani\", \"Citra\");\nnama.sort((a, b) -> a.compareTo(b));\nnama.forEach(n -> System.out.println(n));",
                 'xp_reward' => 30,
             ]

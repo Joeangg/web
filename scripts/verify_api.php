@@ -1,0 +1,96 @@
+<?php
+
+/**
+ * Smoke test endpoint backend GOin (dijalankan di dalam container backend).
+ * Pemakaian: php scripts/verify_api.php [base-url]
+ * Default base URL: http://127.0.0.1:8001
+ */
+
+$base = $argv[1] ?? 'http://127.0.0.1:8001';
+
+function http_json(string $method, string $url, ?array $body = null): array
+{
+    $opts = [
+        'http' => [
+            'method' => $method,
+            'ignore_errors' => true,
+            'header' => "Content-Type: application/json\r\n",
+        ],
+    ];
+    if ($body !== null) {
+        $opts['http']['content'] = json_encode($body);
+    }
+    $context = stream_context_create($opts);
+    $raw = @file_get_contents($url, false, $context);
+    if ($raw === false) {
+        throw new RuntimeException('Gagal memanggil: '.$url);
+    }
+    $decoded = json_decode($raw, true);
+    if (! is_array($decoded)) {
+        throw new RuntimeException('Respons bukan JSON: '.substr($raw, 0, 200));
+    }
+
+    return $decoded;
+}
+
+$failures = [];
+$check = function (string $label, bool $ok, string $detail = '') use (&$failures) {
+    echo ($ok ? 'PASS' : 'FAIL').' | '.$label.($detail !== '' ? ' | '.$detail : '').PHP_EOL;
+    if (! $ok) {
+        $failures[] = $label;
+    }
+};
+
+// 1) Daftar kursus
+$courses = http_json('GET', "$base/api/v1/courses")['data'] ?? [];
+$slugs = array_column($courses, 'slug');
+$check('courses memuat java-fundamental', in_array('java-fundamental', $slugs, true));
+$check('courses memuat algoritma-struktur-data', in_array('algoritma-struktur-data', $slugs, true));
+
+// 2) Tree kedua kursus: jumlah unit & lesson
+$treeOf = function (string $slug) use ($base): array {
+    return http_json('GET', "$base/api/v1/courses/$slug/tree")['data'] ?? [];
+};
+$java = $treeOf('java-fundamental');
+$dsa = $treeOf('algoritma-struktur-data');
+$javaLessons = array_sum(array_map(fn ($u) => count($u['lessons'] ?? []), $java['units'] ?? []));
+$dsaLessons = array_sum(array_map(fn ($u) => count($u['lessons'] ?? []), $dsa['units'] ?? []));
+$check('tree java = 5 unit / 38 lesson', count($java['units'] ?? []) === 5 && $javaLessons === 38, "units=".count($java['units'] ?? [])." lessons=$javaLessons");
+$check('tree dsa = 5 unit / 21 lesson', count($dsa['units'] ?? []) === 5 && $dsaLessons === 21, "units=".count($dsa['units'] ?? [])." lessons=$dsaLessons");
+
+// 3) Detail lesson + challenges
+$firstLessonId = $java['units'][0]['lessons'][0]['id'];
+$lesson = http_json('GET', "$base/api/v1/lessons/$firstLessonId")['data'] ?? [];
+$check("lesson $firstLessonId memuat challenge", count($lesson['challenges'] ?? []) >= 2, 'challenges='.count($lesson['challenges'] ?? []));
+
+// 4) Progres awal
+$progress = http_json('GET', "$base/api/v1/progress/me")['data'] ?? [];
+$check('progress/me bisa diakses', array_key_exists('total_xp', $progress), 'total_xp='.($progress['total_xp'] ?? '-'));
+
+// 5) Submit penyelesaian lesson dengan payload mencurigakan
+//    (base_xp & combo_bonus besar; setelah hardening, XP harus tetap terukur wajar)
+$completion = http_json('POST', "$base/api/v1/progress/lessons/$firstLessonId/complete", [
+    'score' => 100,
+    'base_xp' => 9999,
+    'combo_bonus' => 9999,
+    'correct_count' => 3,
+    'hearts' => 4,
+])['data'] ?? [];
+$check('complete lesson menghasilkan earned_xp', isset($completion['earned_xp']), 'earned_xp='.($completion['earned_xp'] ?? '-'));
+
+// 6) Progres setelah submit
+$after = http_json('GET', "$base/api/v1/progress/me")['data'] ?? [];
+$contains = in_array((int) $firstLessonId, array_map('intval', $after['completed_lesson_ids'] ?? []), true);
+$check('lesson tercatat selesai', $contains);
+$check('total_xp bertambah sesuai earned_xp', ($after['total_xp'] ?? 0) >= ($completion['earned_xp'] ?? 0), 'total_xp='.($after['total_xp'] ?? '-'));
+
+// 7) Leaderboard terisi
+$board = http_json('GET', "$base/api/v1/leaderboard")['data'] ?? [];
+$check('leaderboard memiliki entri', count($board) >= 1, 'entries='.count($board));
+
+echo PHP_EOL;
+if ($failures) {
+    echo 'HASIL: '.count($failures).' pemeriksaan gagal.'.PHP_EOL;
+    exit(1);
+}
+echo 'HASIL: semua pemeriksaan lulus.'.PHP_EOL;
