@@ -75,37 +75,44 @@ class GamificationService
     /**
      * Catat penyelesaian lesson: tambah XP, mutakhirkan streak,
      * simpan best score, lalu kembalikan ringkasan progres terbaru.
+     *
+     * Keamanan: XP dasar SELALU diambil dari lesson->xp_reward di database
+     * (input base_xp dari klien diabaikan) dan combo_bonus diklem 0..5.
+     * Lesson yang sudah pernah diselesaikan tidak menambah total_xp lagi
+     * agar XP tidak bisa berlipat dengan submit berulang.
      */
     public function completeLesson(User $user, Lesson $lesson, array $payload): array
     {
-        $score = (int) ($payload['score'] ?? 100);
-        $baseXp = (int) ($payload['base_xp'] ?? $lesson->xp_reward);
-        $comboBonus = (int) ($payload['combo_bonus'] ?? 0);
+        $score = max(0, min(100, (int) ($payload['score'] ?? 100)));
+        $comboBonus = min(5, max(0, (int) ($payload['combo_bonus'] ?? 0)));
         $correctCount = (int) ($payload['correct_count'] ?? 0);
-        $hearts = (int) ($payload['hearts'] ?? 5);
+        $hearts = min(5, max(0, (int) ($payload['hearts'] ?? 5)));
 
-        $earnedXp = $this->calculateEarnedXp($baseXp, $score, $comboBonus);
+        $earnedXp = $this->calculateEarnedXp($lesson->xp_reward, $score, $comboBonus);
         $today = now()->toDateString();
 
         return DB::transaction(function () use ($user, $lesson, $score, $correctCount, $earnedXp, $hearts, $today) {
             $stats = $user->stats()->firstOrCreate([]);
             $lastDate = $stats->last_activity_date?->toDateString();
 
-            $nextStreak = $this->computeNextStreak(
-                $stats->current_streak,
-                $stats->longest_streak,
-                $lastDate,
-                $today
-            );
-
-            $stats->total_xp += $earnedXp;
-            $stats->current_streak = $nextStreak['current_streak'];
-            $stats->longest_streak = $nextStreak['longest_streak'];
-            $stats->hearts = $hearts;
-            $stats->last_activity_date = $today;
-            $stats->save();
-
             $existing = $user->completions()->where('lesson_id', $lesson->id)->first();
+            $awardedXp = $existing === null ? $earnedXp : 0;
+
+            if ($existing === null) {
+                $nextStreak = $this->computeNextStreak(
+                    $stats->current_streak,
+                    $stats->longest_streak,
+                    $lastDate,
+                    $today
+                );
+                $stats->current_streak = $nextStreak['current_streak'];
+                $stats->longest_streak = $nextStreak['longest_streak'];
+                $stats->last_activity_date = $today;
+            }
+
+            $stats->total_xp += $awardedXp;
+            $stats->hearts = $hearts;
+            $stats->save();
 
             $user->completions()->updateOrCreate(
                 ['lesson_id' => $lesson->id],
@@ -121,6 +128,7 @@ class GamificationService
                 'user_id' => $user->id,
                 'lesson_id' => $lesson->id,
                 'earned_xp' => $earnedXp,
+                'awarded_xp' => $awardedXp,
             ];
 
             return array_merge($result, $this->progressFor($user));

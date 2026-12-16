@@ -38,15 +38,15 @@ class ProgressController
 
         $validated = $request->validate([
             'score' => ['nullable', 'integer', 'min:0', 'max:100'],
-            'base_xp' => ['nullable', 'integer', 'min:0'],
-            'combo_bonus' => ['nullable', 'integer', 'min:0'],
+            'combo_bonus' => ['nullable', 'integer', 'min:0', 'max:5'],
             'correct_count' => ['nullable', 'integer', 'min:0'],
             'hearts' => ['nullable', 'integer', 'min:0', 'max:5'],
         ]);
 
+        // Catatan keamanan: base_xp dari klien sengaja tidak dipakai;
+        // XP dasar dibaca dari lesson->xp_reward di database.
         $result = $this->gamification->completeLesson($user, $lesson, [
             'score' => $validated['score'] ?? 100,
-            'base_xp' => $validated['base_xp'] ?? $lesson->xp_reward,
             'combo_bonus' => $validated['combo_bonus'] ?? 0,
             'correct_count' => $validated['correct_count'] ?? 0,
             'hearts' => $validated['hearts'] ?? 5,

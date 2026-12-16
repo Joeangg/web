@@ -14,7 +14,7 @@ function http_json(string $method, string $url, ?array $body = null): array
         'http' => [
             'method' => $method,
             'ignore_errors' => true,
-            'header' => "Content-Type: application/json\r\n",
+            'header' => "Content-Type: application/json\r\nAccept: application/json\r\n",
         ],
     ];
     if ($body !== null) {
@@ -67,22 +67,45 @@ $check("lesson $firstLessonId memuat challenge", count($lesson['challenges'] ?? 
 $progress = http_json('GET', "$base/api/v1/progress/me")['data'] ?? [];
 $check('progress/me bisa diakses', array_key_exists('total_xp', $progress), 'total_xp='.($progress['total_xp'] ?? '-'));
 
-// 5) Submit penyelesaian lesson dengan payload mencurigakan
-//    (base_xp & combo_bonus besar; setelah hardening, XP harus tetap terukur wajar)
-$completion = http_json('POST', "$base/api/v1/progress/lessons/$firstLessonId/complete", [
+// 5) Payload curang harus DITOLAK oleh validasi (combo_bonus > 5, base_xp palsu)
+$malicious = http_json('POST', "$base/api/v1/progress/lessons/$firstLessonId/complete", [
     'score' => 100,
     'base_xp' => 9999,
     'combo_bonus' => 9999,
     'correct_count' => 3,
     'hearts' => 4,
+]);
+$check('payload curang (combo 9999) ditolak server', !isset($malicious['data']));
+
+// 5b) Submit valid dengan combo maksimum: XP harus terikat xp_reward + plafon bonus
+$lessonXp = (int) ($lesson['xp_reward'] ?? 15);
+$completion = http_json('POST', "$base/api/v1/progress/lessons/$firstLessonId/complete", [
+    'score' => 100,
+    'base_xp' => 9999,
+    'combo_bonus' => 5,
+    'correct_count' => 3,
+    'hearts' => 4,
 ])['data'] ?? [];
-$check('complete lesson menghasilkan earned_xp', isset($completion['earned_xp']), 'earned_xp='.($completion['earned_xp'] ?? '-'));
+$earned = (int) ($completion['earned_xp'] ?? -1);
+$earnedOk = $earned >= $lessonXp && $earned <= $lessonXp + 10;
+$check('earned_xp terikat xp_reward + bonus (base_xp klien diabaikan)', $earnedOk, "xp_reward=$lessonXp earned_xp=$earned");
 
 // 6) Progres setelah submit
 $after = http_json('GET', "$base/api/v1/progress/me")['data'] ?? [];
 $contains = in_array((int) $firstLessonId, array_map('intval', $after['completed_lesson_ids'] ?? []), true);
 $check('lesson tercatat selesai', $contains);
-$check('total_xp bertambah sesuai earned_xp', ($after['total_xp'] ?? 0) >= ($completion['earned_xp'] ?? 0), 'total_xp='.($after['total_xp'] ?? '-'));
+$check('total_xp bertambah sesuai XP yang diberikan', ($after['total_xp'] ?? 0) >= ($completion['awarded_xp'] ?? 0), 'total_xp='.($after['total_xp'] ?? '-'));
+
+// 6b) Submit ulang lesson yang sama tidak boleh menambah XP dobel
+$totalAfterFirst = (int) ($after['total_xp'] ?? 0);
+http_json('POST', "$base/api/v1/progress/lessons/$firstLessonId/complete", [
+    'score' => 100,
+    'combo_bonus' => 5,
+    'correct_count' => 3,
+    'hearts' => 5,
+]);
+$afterRepeat = http_json('GET', "$base/api/v1/progress/me")['data'] ?? [];
+$check('submit ulang tidak menambah XP dobel', (int) ($afterRepeat['total_xp'] ?? -1) === $totalAfterFirst, 'total_xp='.($afterRepeat['total_xp'] ?? '-'));
 
 // 7) Leaderboard terisi
 $board = http_json('GET', "$base/api/v1/leaderboard")['data'] ?? [];

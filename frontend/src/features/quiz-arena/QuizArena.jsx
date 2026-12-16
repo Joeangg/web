@@ -18,7 +18,7 @@ export function QuizArena({ lesson, onExit, onFinished }) {
   const [correctCount, setCorrectCount] = useState(0);
   const [isDone, setIsDone] = useState(false);
 
-  const { hearts, loseHeart, resetHearts, completeLessonLocal } = useGameStore();
+  const { hearts, loseHeart, resetHearts, completeLessonLocal, applyServerProgress, queueCompletion } = useGameStore();
   const current = challenges[index];
 
   if (!current && !isDone) return null;
@@ -57,13 +57,22 @@ export function QuizArena({ lesson, onExit, onFinished }) {
   const handleNext = async () => {
     if (index + 1 >= challenges.length) {
       const score = Math.round((correctCount / challenges.length) * 100);
-      completeLessonLocal(lesson.id, lesson.xp_reward);
-      await submitLessonCompletion(lesson.id, {
+      const comboBonus = Math.min(5, Math.max(0, correctCount - 1) * 2);
+      const payload = {
         score,
-        base_xp: lesson.xp_reward,
+        combo_bonus: comboBonus,
         correct_count: correctCount,
         hearts,
-      });
+      };
+      const serverProgress = await submitLessonCompletion(lesson.id, payload);
+      if (serverProgress) {
+        // Backend aktif: server adalah sumber kebenaran XP/streak/hearts.
+        applyServerProgress(serverProgress);
+      } else {
+        // Mode offline: catat XP lokal dan antre submit untuk sinkron nanti.
+        queueCompletion(lesson.id, payload);
+        completeLessonLocal(lesson.id, lesson.xp_reward);
+      }
       triggerConfetti();
       setIsDone(true);
       return;

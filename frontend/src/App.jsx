@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { Flame, Heart, Zap } from 'lucide-react';
-import { fetchCourses, fetchCourseTree, fetchLesson, fetchProgress } from './services/api';
+import {
+  fetchCourses,
+  fetchCourseTree,
+  fetchLesson,
+  fetchProgress,
+  submitLessonCompletion,
+} from './services/api';
 import { useGameStore } from './store/useGameStore';
 import { PageTransition } from './components/motion/MotionWrappers';
 import { CoursePicker } from './features/course-picker/CoursePicker';
@@ -25,6 +31,39 @@ export default function App() {
       if (data) setProgress(data);
     });
   }, [setProgress]);
+
+  // Replay submit yang tertunda saat offline: begitu backend tersedia,
+  // progres lokal diganti dengan ringkasan terbaru dari server sehingga
+  // XP lesson offline tidak terhitung dua kali.
+  useEffect(() => {
+    let running = false;
+    const flushPending = async () => {
+      const store = useGameStore.getState();
+      const queue = store.pendingCompletions ?? [];
+      if (running || queue.length === 0) return;
+      running = true;
+      try {
+        let latestServerProgress = null;
+        const remaining = [];
+        for (const item of queue) {
+          try {
+            const result = await submitLessonCompletion(item.lessonId, item.payload);
+            if (result) latestServerProgress = result;
+          } catch {
+            remaining.push(item);
+          }
+        }
+        const s = useGameStore.getState();
+        s.setPendingCompletions(remaining);
+        if (latestServerProgress) s.applyServerProgress(latestServerProgress);
+      } finally {
+        running = false;
+      }
+    };
+    flushPending();
+    window.addEventListener('online', flushPending);
+    return () => window.removeEventListener('online', flushPending);
+  }, []);
 
   const handleSelectCourse = async (slug) => {
     setActiveCourseSlug(slug);
