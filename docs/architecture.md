@@ -41,11 +41,11 @@ Aturan keamanan XP: `base_xp` dari klien diabaikan (basis dibaca dari `lessons.x
 ## Pengujian & gerbang kualitas
 
 - `scripts/verify_api.php` — smoke test endpoint (dijalankan di dalam container backend) termasuk anti-manipulasi XP dan anti XP dobel.
-- `scripts/check_content_sync.mjs` (`npm run check:content`) — memastikan seeder PHP dan fallback `api.js` memiliki unit/lesson identik per kursus.
+- `scripts/generate-content.mjs` (`npm run content:build` / `content:check`) — master konten `content/courses.json` beserta salinan frontend/backend dijaga identik byte-level.
 - `.github/workflows/ci.yml` — build frontend, gerbang sinkron konten, dan lint sintaks seluruh PHP backend pada setiap push/PR.
 
 ## Menambah materi baru
 
-1. Buat seeder baru (`{Nama}CourseSeeder.php`) dengan slug unik, unit, lesson, dan challenge; daftarkan di `DatabaseSeeder`.
-2. Tambahkan `FALLBACK_COURSES` entry dan konstanta `{NAMA}_FALLBACK_TREE`/`{NAMA}_FALLBACK_LESSONS` pada `frontend/src/services/api.js`, lalu daftarkan di `FALLBACK_COURSE_DATA`.
-3. Jalankan `npm run check:content` untuk memastikan keduanya sinkron sebelum commit.
+1. Tambahkan kursus/lesson pada master `content/courses.json` (struktur `courses[].units[].lessons[].challenges[]`).
+2. Untuk kursus baru, daftarkan basis id runtime di `frontend/src/services/api.js` (`COURSE_IDS`, `UNIT_ID_BASE`, `LESSON_ID_BASE`, `CHALLENGE_ID_BASE`).
+3. Jalankan `npm run content:build` lalu `npm run content:check`; seeder backend generik (`ContentCourseSeeder`) memuat kursus baru tanpa perubahan kode PHP.

@@ -2,21 +2,17 @@
 
 Konteks proyek ada di [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md). Gunakan bab yang relevan saja.
 
-## A. Menambah / mengubah lesson atau kursus
-1. Ubah **dua sisi** sekaligus:
-   - Seeder PHP (`services/content-service/database/seeders/{Java|Algorithm}CourseSeeder.php`)
-   - Fallback JS (`frontend/src/services/api.js`) pada konstanta kursus terkait (`FALLBACK_*` / `DSA_FALLBACK_*`)
-2. Aturan penulisan supaya tetap sinkron: setiap unit ditulis blok `Unit::updateOrCreate(...)` dan lesson blok `Lesson::updateOrCreate(...)` berurutan sesuai `order_index`; fallback JS memakai id lesson Java = 1..38, DSA = 101..121, unit 1..5 / 11..15.
-3. Escape wajib di PHP: string `summary_md`/`code_example` berpetik ganda → semua `"` internal ditulis `\"`; `\n` tetap sebagai escape newline.
-4. Tipe challenge yang didukung kuis: `MULTIPLE_CHOICE`, `FILL_BLANK`, `PREDICT_OUTPUT`, `ORDER_BLOCKS` (`correct_answer.sequence`), selain itu `correct_answer.value`.
-5. Jalankan `npm run check:content` — wajib PASS sebelum commit.
+## A. Menambah / mengubah lesson atau konten soal
+1. Edit SATU file master: `content/courses.json` (struktur: `courses[].units[].lessons[].challenges[]`; bidang challenge: `type`, `prompt`, `code_snippet`, `options_json`, `correct_answer` (`value` atau `sequence`), `explanation`, `order_index`).
+2. Jalankan `npm run content:build` — salinan `frontend/src/content/courses.json` dan `services/content-service/database/seeders/content/courses.json` ditulis ulang.
+3. Jalankan `npm run content:check` (harus PASS) lalu build frontend.
+4. Escape di JSON: kutip ganda internal ditulis `\"`; newline sebagai `\n`.
 
 ## B. Menambah kursus baru (mis. materi ketiga)
-1. Buat `services/content-service/database/seeders/{Nama}CourseSeeder.php` meniru `AlgorithmCourseSeeder.php` (slug unik, `Unit::where(course_id)->delete()` sebelum menulis ulang).
-2. Daftarkan di `DatabaseSeeder.php`.
-3. Di `api.js`: tambah konstanta `{NAMA}_FALLBACK_TREE` / `{NAMA}_FALLBACK_LESSONS`, entry `FALLBACK_COURSES`, dan kunci `FALLBACK_COURSE_DATA['{slug}']`.
-4. Tambahkan seeder baru pada daftar `SEEDERS` di `scripts/check_content_sync.mjs` (isi slug, path php, nama konstanta tree/lessons).
-5. `npm run check:content` → build → commit.
+1. Tambahkan objek kursus baru pada `courses` di `content/courses.json` (slug unik, meta, units/lessons/challenges seperti biasa).
+2. Pada `frontend/src/services/api.js`, tambahkan basis id agar localStorage lama tetap stabil: `COURSE_IDS`, `UNIT_ID_BASE`, `LESSON_ID_BASE`, `CHALLENGE_ID_BASE` untuk slug baru.
+3. Jalankan `content:build` + `content:check`; seeder backend (`ContentCourseSeeder`) otomatis memuat kursus baru tanpa perubahan kode.
+4. `npm --prefix frontend run build` → commit.
 
 ## C. Mengubah UI / menambah layar
 1. Semua mode dideklarasikan di `App.jsx` dalam `AnimatePresence mode="wait"`; tambahkan state/mode + render `PageTransition`.
@@ -53,6 +49,5 @@ docker compose stop backend db_content          # berhentikan setelah selesai (h
 5. Commit pesan bentuk `feat|fix|chore: <inti perubahan>` lalu `git push origin main`; verifikasi `git status` bersih dan `main == origin/main`.
 
 ## H. Etika hemat token saat memakai dokumen ini
-- Bacalah PROJECT_CONTEXT.md + bab playbook yang relevan, **bukan** file seeder/api.js secara utuh.
-- Gunakan pencarian (`grep`) dengan anchor nama variabel (mis. `l14 = Lesson::updateOrCreate`) lalu `read_file` dengan `offset/limit` sempit.
+- Bacalah PROJECT_CONTEXT.md + bab playbook yang relevan, **bukan** file data besar (`content/courses.json`, salinannya). Gunakan grep anchor (`"slug"`, `"title"`, `"order_index"`) lalu edit JSON secara terarget; id runtime tidak disimpan di JSON (dibangun api.js dari basis id).
 - Setelah menyelesaikan perubahan besar, perbarui PROJECT_CONTEXT.md (hitungan lesson/challenge, field store, endpoint baru) agar snapshot tetap akurat.

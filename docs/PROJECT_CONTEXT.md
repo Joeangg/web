@@ -11,10 +11,13 @@ Kursus: `java-fundamental` (5 unit / 38 lesson / 81 challenge) dan `algoritma-st
 
 | Path | Isi / peran |
 | --- | --- |
+| `content/courses.json` | MASTER konten dua kursus (unit/lesson/challenge). Jangan edit salinannya |
+| `frontend/src/content/courses.json` | Salinan master untuk fallback Vite (hasil `npm run content:build`) |
+| `services/content-service/database/seeders/content/courses.json` | Salinan master untuk seeder backend |
+| `scripts/generate-content.mjs` | Generator/gerbang konten: `content:build` menulis ulang salinan, `content:check` memverifikasi identik byte |
 | `frontend/src/App.jsx` | Semua mode UI: COURSES, TREE, READER, QUIZ, AUTH, LEADERBOARD, PROFILE; flush antrean offline; timer hearts |
-| `frontend/src/services/api.js` | BESAR. Data fallback dua kursus (FALLBACK_TREE/LESSONS, DSA_FALLBACK_*) + klien fetch + auth token (`goin-auth-token`) |
-| `services/content-service/database/seeders/JavaCourseSeeder.php` | BESAR. Konten kursus Java (mirror api.js) |
-| `services/content-service/database/seeders/AlgorithmCourseSeeder.php` | BESAR. Konten kursus DSA (mirror api.js) |
+| `frontend/src/services/api.js` | KECIL. Klien fetch + auth token (`goin-auth-token`) + builder fallback dari JSON |
+| `services/content-service/database/seeders/ContentCourseSeeder.php` | Seeder generik seluruh kursus dari salinan JSON |
 | `frontend/src/store/useGameStore.js` | Zustand persist: totalXp, currentStreak, hearts(+heartsUpdatedAt), completedLessonIds, pendingCompletions; aksi setProgress/applyServerProgress/queueCompletion/regenHearts |
 | `frontend/src/features/**` | course-picker, skill-tree, lesson-reader, quiz-arena, auth, leaderboard, profile |
 | `frontend/src/components/**` | ui/Pressable (efek tekan), ui/TactileButton, code/CodeBlock (salin kode), motion wrappers |
@@ -32,7 +35,7 @@ Kursus: `java-fundamental` (5 unit / 38 lesson / 81 challenge) dan `algoritma-st
 Aturan XP wajib dijaga: `base_xp` klien diabaikan (pakai `lessons.xp_reward`), combo maksimum +5, bonus skor sempurna +5, submit ulang lesson memberi `awarded_xp = 0`.
 
 ## Invarian penting (jangan dilanggar)
-1. Konten materi **diduplikasi** di seeder PHP dan fallback `api.js` — harus identik (jumlah + urutan judul). Gerbang: `npm run check:content`.
+1. Konten materi bersumber tunggal: `content/courses.json` (master). Salinan frontend/backend dihasilkan `npm run content:build` dan diverifikasi `npm run content:check` — jangan mengedit salinan secara manual.
 2. Server = sumber kebenaran XP saat online: respons submit diterapkan via `applyServerProgress`; offline → `completeLessonLocal` + `pendingCompletions` (replay saat event `online`).
 3. Hearts regenerasi +1 / 10 menit dari `heartsUpdatedAt`.
 4. Cache/session backend wajib driver `file` (tidak ada tabel cache di DB).
@@ -41,14 +44,16 @@ Aturan XP wajib dijaga: `base_xp` klien diabaikan (pakai `lessons.xp_reward`), c
 
 ## Perintah verifikasi cepat
 - Frontend build: `npm --prefix frontend run build`
-- Gerbang konten: `npm run check:content`
+- Konten: `npm run content:build` (regenerasi salinan) / `npm run content:check` (gerbang drift)
 - Backend lokal (Docker): `docker compose up -d --build backend` (auto migrate+seed)
 - Smoke test endpoint: `docker compose cp scripts/verify_api.php backend:/tmp/` lalu `docker compose exec backend php /tmp/verify_api.php` (16 PASS = hijau)
 - Lint PHP: `docker compose exec backend sh -c 'for f in $(find app routes database -name "*.php"); do php -l "$f" >/dev/null || echo BAD:$f; done'`
 - CI GitHub Actions menjalankan build + check:content + php-lint pada tiap push/PR.
 
 ## Jebakan yang sudah pernah terjadi (ringkas)
-- Kutip ganda mentah di dalam `summary_md` PHP berpetik ganda → parse error seeder; selalu escape `\"`.
-- PowerShell menginterpolasi `$`/kutip pada `php -r`/`sh -c` → tulis skrip file (`scripts/verify_api.php`) lalu jalankan di container.
+- Konten diedit langsung di seeder PHP/api.js → tertimpa generator; selalu edit `content/courses.json` lalu `content:build`.
+- Kutip ganda mentah di dalam string PHP/JSON berpetik ganda → escape `\"` di JSON master.
+- PowerShell menginterpolasi `$`/kutip pada `php -r`/`sh -c` → tulis skrip file (`scripts/*.php|mjs`) lalu jalankan.
 - Exit code -1/output kosong dari terminal sering hanya noise stderr (peringatan git LF/CRLF, orphan compose) — ulangi perintah sebelum menyimpulkan gagal.
+- Loop migrasi startup container bisa "retry storm" saat kode sedang diganti setengah jalan → gejala FK/acak; rebuild + reseed setelah file final.
 - Menghapus `transform` class Tailwind saat elemen juga dianimasikan framer-motion (inline transform menimpanya) → pakai margin untuk offset zig-zag.

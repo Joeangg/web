@@ -10,7 +10,7 @@ Platform belajar coding interaktif dengan **satu backend utama (Laravel)** dan f
 > Service gamifikasi Node.js terpisah, database `db_progress`, dan Redis sudah dihapus; logikanya berpindah ke `app/Services/GamificationService.php` dan tabel `user_stats` + `lesson_completions` pada `db_content`.
 
 ## Kurikulum
-Materi berbentuk **daftar pilihan (course picker)** di halaman awal. Materi yang tersedia:
+Materi berbentuk **daftar pilihan (course picker)** di halaman awal, bersumber tunggal dari `content/courses.json` (distribusi via `npm run content:build`):
 
 - **Java lengkap (38 lesson / 5 unit)** — Unit 1 Fundamental (sintaks & identifier, variabel & tipe data, konstanta & scope, operator aritmetika & logika, if/else, switch, while & do-while, for & nested loop, break/continue, array 1D & multidimensi, method, overloading & rekursi), Unit 2 String/Scanner/Math-casting-wrapper, Unit 3 OOP penuh (class/object/constructor, instance vs static, access modifier, encapsulation, this & constructor overloading, inheritance & super, polymorphism & overriding, overloading vs overriding, object casting & instanceof, abstract class, interface, enum), Unit 4 Collections & Exception (ArrayList, HashMap, HashSet & Iterator, try-catch-finally, throw/throws & custom exception), Unit 5 Java Modern (lambda & Stream API).
 - **Algoritma & Struktur Data (21 lesson / 5 unit)** — Unit 1 Kompleksitas & Analisis (apa itu algoritma, Big-O, best/average/worst case & space complexity), Unit 2 Searching & Sorting (linear & binary search, bubble, selection, insertion, merge & quick sort), Unit 3 Struktur Data Linear (array dinamis, stack, queue, linked list, doubly linked list & deque), Unit 4 Hashing/Tree/Heap (hash table & collision, binary tree & traversal, BST, heap & priority queue), Unit 5 Graph & Strategi Desain (graph + BFS, DFS, rekursi & divide and conquer, greedy vs dynamic programming).
@@ -25,7 +25,7 @@ Frontend dirancang *local-first*: `frontend/src/services/api.js` memuat data fal
 - **Papan peringkat** berbasis total XP server, dan **panel profil** (XP, streak, hearts, lesson selesai) yang dapat diakses dari navbar.
 
 ## Pengujian
-- `npm run check:content` — gerbang sinkronisasi seeder PHP ↔ fallback frontend.
+- `npm run content:check` — gerbang drift master ↔ salinan konten frontend/backend (`content:build` untuk regenerasi).
 - `scripts/verify_api.php` — smoke test endpoint backend (anti manipulasi XP & anti XP dobel), dijalankan di container backend.
 - CI GitHub Actions (`.github/workflows/ci.yml`) menjalankan build frontend, gerbang konten, dan lint sintaks PHP pada setiap push/PR.
 
