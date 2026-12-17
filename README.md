@@ -30,7 +30,10 @@ Frontend dirancang *local-first*: `frontend/src/services/api.js` memuat data fal
 - CI GitHub Actions (`.github/workflows/ci.yml`) menjalankan build frontend, gerbang konten, dan lint sintaks PHP pada setiap push/PR.
 
 ## Dokumentasi
-Lihat [docs/architecture.md](docs/architecture.md) untuk arsitektur, model data, kontrak API, strategi offline-first, dan cara menambah materi baru.
+- [docs/architecture.md](docs/architecture.md) — arsitektur, model data, kontrak API, strategi offline-first, cara menambah materi.
+- [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) — snapshot ringkas seluruh proyek (peta file, invarian, perintah verifikasi, jejak jebakan) untuk memulai sesi tanpa membaca file besar.
+- [docs/DEVELOPMENT_PLAYBOOK.md](docs/DEVELOPMENT_PLAYBOOK.md) — resep per perubahan (tambah lesson/kursus, UI, gamifikasi, uji backend, checklist push).
+- `.kiro/steering/project-map.md` — steering ringkas yang otomatis termuat tiap sesi agen, mengarahkan ke dokumen di atas agar hemat token.
 
 
 ## Menjalankan
