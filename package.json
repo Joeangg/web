@@ -1,11 +1,12 @@
 {
   "name": "goin-platform",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Platform Belajar Coding (Duolingo x W3Schools) - monorepo dengan satu backend Laravel",
   "scripts": {
     "dev": "npm --prefix frontend run dev",
     "dev:frontend": "npm --prefix frontend run dev",
-    "build": "npm --prefix frontend run build"
+    "build": "npm --prefix frontend run build",
+    "check:content": "node scripts/check_content_sync.mjs"
   }
 }

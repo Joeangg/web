@@ -18,7 +18,20 @@ Materi berbentuk **daftar pilihan (course picker)** di halaman awal. Materi yang
 Menambah materi baru cukup lewat: seeder course baru di Laravel (`slug` unik, unit/lesson/challenge seperti biasa) atau entry `FALLBACK_COURSES` + `FALLBACK_COURSE_DATA` di `frontend/src/services/api.js` untuk mode lokal.
 
 ## Mode Utama: Lokal Dulu
-Frontend dirancang *local-first*: `frontend/src/services/api.js` memuat data fallback lengkap (unit, lesson, challenge) dan Zustand menyimpan XP/streak/hearts di localStorage, sehingga alur belajar bisa dijalankan **tanpa service maupun database**. Endpoint Laravel (`/progress`, `/leaderboard`, dsb.) tinggal disambungkan satu per satu — panggilan API yang gagal otomatis jatuh ke data lokal.
+Frontend dirancang *local-first*: `frontend/src/services/api.js` memuat data fallback lengkap (unit, lesson, challenge) dan Zustand menyimpan XP/streak/hearts di localStorage, sehingga alur belajar bisa dijalankan **tanpa service maupun database**. Saat backend aktif, server menjadi sumber kebenaran progres: respons submit menggantikan XP lokal, submit yang gagal masuk antrean `pendingCompletions` dan otomatis di-replay saat online (anti XP ganda), hearts pulih +1 tiap 10 menit, dan endpoint submit memakai rate-limit.
+
+## Fitur Akun & Sosial
+- Halaman **Masuk/Daftar** (Sanctum token di localStorage) dengan opsi melanjutkan sebagai tamu.
+- **Papan peringkat** berbasis total XP server, dan **panel profil** (XP, streak, hearts, lesson selesai) yang dapat diakses dari navbar.
+
+## Pengujian
+- `npm run check:content` — gerbang sinkronisasi seeder PHP ↔ fallback frontend.
+- `scripts/verify_api.php` — smoke test endpoint backend (anti manipulasi XP & anti XP dobel), dijalankan di container backend.
+- CI GitHub Actions (`.github/workflows/ci.yml`) menjalankan build frontend, gerbang konten, dan lint sintaks PHP pada setiap push/PR.
+
+## Dokumentasi
+Lihat [docs/architecture.md](docs/architecture.md) untuk arsitektur, model data, kontrak API, strategi offline-first, dan cara menambah materi baru.
+
 
 ## Menjalankan
 - Frontend saja (mode lokal utama): `npm install && npm run dev` di folder `frontend/`

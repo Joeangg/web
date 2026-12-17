@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Build produksi
+        working-directory: frontend
+        run: npm run build
+
+  content-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Bandingkan seeder PHP dengan fallback frontend
+        run: node scripts/check_content_sync.mjs
+
+  php-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+      - name: Lint sintaks seluruh kode PHP backend
+        working-directory: services/content-service
+        run: |
+          status=0
+          while IFS= read -r file; do
+            php -l "$file" >/dev/null || status=1
+          done < <(find app routes database -name '*.php')
+          exit $status
