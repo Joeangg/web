@@ -27,8 +27,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Bandingkan seeder PHP dengan fallback frontend
-        run: node scripts/check_content_sync.mjs
+      - name: Pastikan master konten dan salinan frontend/backend identik
+        run: node scripts/generate-content.mjs --check
 
   php-lint:
     runs-on: ubuntu-latest
