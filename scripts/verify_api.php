@@ -8,13 +8,17 @@
 
 $base = $argv[1] ?? 'http://127.0.0.1:8001';
 
-function http_json(string $method, string $url, ?array $body = null): array
+function http_json(string $method, string $url, ?array $body = null, ?string $token = null): array
 {
+    $header = "Content-Type: application/json\r\nAccept: application/json\r\n";
+    if ($token !== null) {
+        $header .= "Authorization: Bearer $token\r\n";
+    }
     $opts = [
         'http' => [
             'method' => $method,
             'ignore_errors' => true,
-            'header' => "Content-Type: application/json\r\nAccept: application/json\r\n",
+            'header' => $header,
         ],
     ];
     if ($body !== null) {
@@ -64,8 +68,9 @@ $lesson = http_json('GET', "$base/api/v1/lessons/$firstLessonId")['data'] ?? [];
 $check("lesson $firstLessonId memuat challenge", count($lesson['challenges'] ?? []) >= 2, 'challenges='.count($lesson['challenges'] ?? []));
 
 // 4) Progres awal
-$progress = http_json('GET', "$base/api/v1/progress/me")['data'] ?? [];
-$check('progress/me bisa diakses', array_key_exists('total_xp', $progress), 'total_xp='.($progress['total_xp'] ?? '-'));
+$progressRaw = http_json('GET', "$base/api/v1/progress/me");
+$progress = $progressRaw['data'] ?? [];
+$check('progress/me bisa diakses', array_key_exists('total_xp', $progress), 'total_xp='.($progress['total_xp'] ?? '-').' | msg='.substr((string) ($progressRaw['message'] ?? ''), 0, 160));
 
 // 5) Payload curang harus DITOLAK oleh validasi (combo_bonus > 5, base_xp palsu)
 $malicious = http_json('POST', "$base/api/v1/progress/lessons/$firstLessonId/complete", [
@@ -79,16 +84,17 @@ $check('payload curang (combo 9999) ditolak server', !isset($malicious['data']))
 
 // 5b) Submit valid dengan combo maksimum: XP harus terikat xp_reward + plafon bonus
 $lessonXp = (int) ($lesson['xp_reward'] ?? 15);
-$completion = http_json('POST', "$base/api/v1/progress/lessons/$firstLessonId/complete", [
+$completionRaw = http_json('POST', "$base/api/v1/progress/lessons/$firstLessonId/complete", [
     'score' => 100,
     'base_xp' => 9999,
     'combo_bonus' => 5,
     'correct_count' => 3,
     'hearts' => 4,
-])['data'] ?? [];
+]);
+$completion = $completionRaw['data'] ?? [];
 $earned = (int) ($completion['earned_xp'] ?? -1);
 $earnedOk = $earned >= $lessonXp && $earned <= $lessonXp + 10;
-$check('earned_xp terikat xp_reward + bonus (base_xp klien diabaikan)', $earnedOk, "xp_reward=$lessonXp earned_xp=$earned");
+$check('earned_xp terikat xp_reward + bonus (base_xp klien diabaikan)', $earnedOk, "xp_reward=$lessonXp earned_xp=$earned | msg=".substr((string) ($completionRaw['message'] ?? ''), 0, 160));
 
 // 6) Progres setelah submit
 $after = http_json('GET', "$base/api/v1/progress/me")['data'] ?? [];
@@ -110,6 +116,29 @@ $check('submit ulang tidak menambah XP dobel', (int) ($afterRepeat['total_xp'] ?
 // 7) Leaderboard terisi
 $board = http_json('GET', "$base/api/v1/leaderboard")['data'] ?? [];
 $check('leaderboard memiliki entri', count($board) >= 1, 'entries='.count($board));
+
+// 8) Alur auth end-to-end: register -> me -> login -> logout
+$ciEmail = 'ci_'.bin2hex(random_bytes(4)).'@goin.local';
+$register = http_json('POST', "$base/api/v1/auth/register", [
+    'name' => 'CI Tester',
+    'email' => $ciEmail,
+    'password' => 'rahasia-kuat',
+    'password_confirmation' => 'rahasia-kuat',
+]);
+$token = $register['token'] ?? null;
+$check('register menghasilkan token', is_string($token) && $token !== '');
+
+$me = http_json('GET', "$base/api/v1/auth/me", null, $token)['user'] ?? null;
+$check('auth/me mengembalikan user terautentikasi', ($me['email'] ?? '') === $ciEmail);
+
+$login = http_json('POST', "$base/api/v1/auth/login", [
+    'email' => $ciEmail,
+    'password' => 'rahasia-kuat',
+]);
+$check('login menghasilkan token baru', is_string($login['token'] ?? null));
+
+$logout = http_json('POST', "$base/api/v1/auth/logout", null, $login['token'] ?? '');
+$check('logout berhasil', isset($logout['message']));
 
 echo PHP_EOL;
 if ($failures) {

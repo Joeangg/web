@@ -17,8 +17,9 @@ Route::prefix('v1')->group(function () {
     Route::get('/lessons/{id}', [LessonController::class, 'show']);
 
     // Progress & gamification (merged into this service)
-    Route::get('/progress/me', [ProgressController::class, 'me']);
-    Route::post('/progress/lessons/{lessonId}/complete', [ProgressController::class, 'completeLesson']);
+    // Rate-limit mencegah spam submit dari klien.
+    Route::get('/progress/me', [ProgressController::class, 'me'])->middleware('throttle:120,1');
+    Route::post('/progress/lessons/{lessonId}/complete', [ProgressController::class, 'completeLesson'])->middleware('throttle:60,1');
     Route::get('/leaderboard', [ProgressController::class, 'leaderboard']);
 
     // Protected auth endpoints

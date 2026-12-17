@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
-import { Flame, Heart, Zap } from 'lucide-react';
+import { Crown, Flame, Heart, LogOut, User, Zap } from 'lucide-react';
 import {
   fetchCourses,
   fetchCourseTree,
+  fetchCurrentUser,
   fetchLesson,
   fetchProgress,
+  logoutAccount,
   submitLessonCompletion,
 } from './services/api';
 import { useGameStore } from './store/useGameStore';
@@ -14,6 +16,9 @@ import { CoursePicker } from './features/course-picker/CoursePicker';
 import { SkillTree } from './features/skill-tree/SkillTree';
 import { LessonReader } from './features/lesson-reader/LessonReader';
 import { QuizArena } from './features/quiz-arena/QuizArena';
+import { AuthScreen } from './features/auth/AuthScreen';
+import { Leaderboard } from './features/leaderboard/Leaderboard';
+import { ProfilePanel } from './features/profile/ProfilePanel';
 import { TactileButton } from './components/ui/TactileButton';
 
 export default function App() {
@@ -21,16 +26,28 @@ export default function App() {
   const [activeCourseSlug, setActiveCourseSlug] = useState('java-fundamental');
   const [course, setCourse] = useState(null);
   const [activeLesson, setActiveLesson] = useState(null);
-  const [mode, setMode] = useState('COURSES'); // COURSES | TREE | READER | QUIZ
+  const [authUser, setAuthUser] = useState(null);
+  const [mode, setMode] = useState('COURSES'); // COURSES | TREE | READER | QUIZ | AUTH | LEADERBOARD | PROFILE
 
-  const { totalXp, currentStreak, hearts, setProgress } = useGameStore();
+  const { totalXp, currentStreak, hearts, setProgress, regenHearts } = useGameStore();
 
+  // Muat daftar materi + progres (server bila aktif) + identitas bila ada token.
   useEffect(() => {
     fetchCourses().then(setCourses);
     fetchProgress().then((data) => {
       if (data) setProgress(data);
     });
+    fetchCurrentUser().then((user) => {
+      if (user) setAuthUser(user);
+    });
   }, [setProgress]);
+
+  // Regenerasi hearts: +1 per 10 menit sampai penuh (dicek berkala).
+  useEffect(() => {
+    regenHearts();
+    const id = setInterval(regenHearts, 30_000);
+    return () => clearInterval(id);
+  }, [regenHearts]);
 
   // Replay submit yang tertunda saat offline: begitu backend tersedia,
   // progres lokal diganti dengan ringkasan terbaru dari server sehingga
@@ -79,6 +96,14 @@ export default function App() {
     setMode('READER');
   };
 
+  const handleLogout = async () => {
+    await logoutAccount();
+    setAuthUser(null);
+    setMode('COURSES');
+  };
+
+  const showBackToCourses = ['TREE', 'AUTH', 'LEADERBOARD', 'PROFILE'].includes(mode);
+
   return (
     <div className="relative min-h-screen overflow-hidden bg-slate-950 text-slate-100">
       {/* Aurora background */}
@@ -90,28 +115,66 @@ export default function App() {
 
       {/* Top Navbar */}
       <header className="sticky top-0 z-20 border-b border-white/10 bg-slate-950/70 shadow-lg shadow-slate-950/50 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-3">
           <button
             type="button"
             onClick={() => setMode('COURSES')}
-            className="btn-tactile cursor-pointer select-none rounded-xl px-2 py-1 text-xl font-black tracking-tight text-white hover:text-emerald-300"
+            className="btn-tactile shrink-0 cursor-pointer select-none rounded-xl px-2 py-1 text-xl font-black tracking-tight text-white hover:text-emerald-300"
           >
             GO<span className="text-gradient">in</span>
           </button>
 
-          <div className="flex items-center gap-2 text-sm font-bold">
-            <div className="flex items-center gap-1.5 rounded-xl border border-amber-500/20 bg-amber-500/10 px-2.5 py-1 text-amber-300 transition-colors hover:border-amber-500/50">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              aria-label="Papan peringkat"
+              onClick={() => setMode('LEADERBOARD')}
+              className="btn-tactile shrink-0 cursor-pointer rounded-xl border border-amber-500/20 bg-amber-500/10 px-2 py-1.5 text-amber-300 hover:border-amber-500/50"
+            >
+              <Crown className="h-4 w-4" />
+            </button>
+
+            <div className="hidden items-center gap-1.5 rounded-xl border border-amber-500/20 bg-amber-500/10 px-2.5 py-1 text-sm font-bold text-amber-300 sm:flex">
               <Flame className="h-4 w-4 fill-amber-400" />
               <span>{currentStreak}</span>
             </div>
-            <div className="flex items-center gap-1.5 rounded-xl border border-sky-500/20 bg-sky-500/10 px-2.5 py-1 text-sky-300 transition-colors hover:border-sky-500/50">
+            <div className="flex items-center gap-1.5 rounded-xl border border-sky-500/20 bg-sky-500/10 px-2.5 py-1 text-sm font-bold text-sky-300">
               <Zap className="h-4 w-4 fill-sky-400" />
               <span>{totalXp} XP</span>
             </div>
-            <div className="flex items-center gap-1.5 rounded-xl border border-rose-500/20 bg-rose-500/10 px-2.5 py-1 text-rose-300 transition-colors hover:border-rose-500/50">
+            <div className="flex items-center gap-1.5 rounded-xl border border-rose-500/20 bg-rose-500/10 px-2.5 py-1 text-sm font-bold text-rose-300">
               <Heart className="h-4 w-4 fill-rose-500" />
               <span>{hearts}</span>
             </div>
+
+            {authUser ? (
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setMode('PROFILE')}
+                  className="btn-tactile flex max-w-[9rem] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-bold text-emerald-300 hover:border-emerald-500/50"
+                >
+                  <User className="h-4 w-4 shrink-0" />
+                  <span className="truncate">{authUser.name}</span>
+                </button>
+                <button
+                  type="button"
+                  aria-label="Keluar akun"
+                  onClick={handleLogout}
+                  className="btn-tactile shrink-0 cursor-pointer rounded-xl border border-slate-700 bg-slate-800/70 p-1.5 text-slate-400 hover:text-rose-300"
+                >
+                  <LogOut className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setMode('AUTH')}
+                className="btn-tactile shrink-0 cursor-pointer rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-bold text-emerald-300 hover:border-emerald-500/50"
+              >
+                <User className="mr-1 inline h-4 w-4" /> Masuk
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -128,11 +191,7 @@ export default function App() {
           {mode === 'TREE' && (
             <PageTransition key="tree" className="space-y-5">
               <div className="flex justify-start">
-                <TactileButton
-                  variant="ghost"
-                  onClick={() => setMode('COURSES')}
-                  className="px-4 py-2 text-sm"
-                >
+                <TactileButton variant="ghost" onClick={() => setMode('COURSES')} className="px-4 py-2 text-sm">
                   ← Semua Materi
                 </TactileButton>
               </div>
@@ -157,6 +216,48 @@ export default function App() {
                 onExit={() => setMode('TREE')}
                 onFinished={() => setMode('TREE')}
               />
+            </PageTransition>
+          )}
+
+          {mode === 'AUTH' && (
+            <PageTransition key="auth" className="space-y-5">
+              <div className="flex justify-start">
+                <TactileButton variant="ghost" onClick={() => setMode('COURSES')} className="px-4 py-2 text-sm">
+                  ← Kembali
+                </TactileButton>
+              </div>
+              <AuthScreen
+                onAuthenticated={(user) => {
+                  setAuthUser(user);
+                  fetchProgress().then((data) => {
+                    if (data) setProgress(data);
+                  });
+                  setMode('COURSES');
+                }}
+                onGuest={() => setMode('COURSES')}
+              />
+            </PageTransition>
+          )}
+
+          {mode === 'LEADERBOARD' && (
+            <PageTransition key="board" className="space-y-5">
+              <div className="flex justify-start">
+                <TactileButton variant="ghost" onClick={() => setMode('COURSES')} className="px-4 py-2 text-sm">
+                  ← Semua Materi
+                </TactileButton>
+              </div>
+              <Leaderboard />
+            </PageTransition>
+          )}
+
+          {mode === 'PROFILE' && (
+            <PageTransition key="profile" className="space-y-5">
+              <div className="flex justify-start">
+                <TactileButton variant="ghost" onClick={() => setMode('COURSES')} className="px-4 py-2 text-sm">
+                  ← Semua Materi
+                </TactileButton>
+              </div>
+              <ProfilePanel courses={courses} user={authUser} />
             </PageTransition>
           )}
         </AnimatePresence>

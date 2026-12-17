@@ -8,6 +8,7 @@ export const useGameStore = create(
       currentStreak: 1,
       hearts: 5,
       completedLessonIds: [],
+      heartsUpdatedAt: 0,
       // Submit penyelesaian lesson yang gagal terkirim saat offline,
       // akan di-replay otomatis ketika backend kembali tersedia.
       pendingCompletions: [],
@@ -45,9 +46,30 @@ export const useGameStore = create(
       loseHeart: () =>
         set((state) => ({
           hearts: Math.max(0, state.hearts - 1),
+          // Tandai waktu terakhir hearts berkurang agar regenerasi terhitung.
+          heartsUpdatedAt: Date.now(),
         })),
 
-      resetHearts: () => set({ hearts: 5 }),
+      resetHearts: () => set({ hearts: 5, heartsUpdatedAt: 0 }),
+
+      /**
+       * Regenerasi hearts: +1 setiap 10 menit sampai penuh (5).
+       * Dipanggil berkala dari App; aman dipanggil berulang.
+       */
+      regenHearts: () =>
+        set((state) => {
+          if (state.hearts >= 5) return { heartsUpdatedAt: 0 };
+          if (!state.heartsUpdatedAt) return { heartsUpdatedAt: Date.now() };
+          const TEN_MIN = 10 * 60 * 1000;
+          const elapsed = Date.now() - state.heartsUpdatedAt;
+          const gained = Math.floor(elapsed / TEN_MIN);
+          if (gained <= 0) return {};
+          const hearts = Math.min(5, state.hearts + gained);
+          return {
+            hearts,
+            heartsUpdatedAt: hearts >= 5 ? 0 : state.heartsUpdatedAt + gained * TEN_MIN,
+          };
+        }),
 
       completeLessonLocal: (lessonId, xpEarned) =>
         set((state) => ({

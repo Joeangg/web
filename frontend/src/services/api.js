@@ -2309,12 +2309,73 @@ const FALLBACK_COURSE_DATA = {
  * Endpoint backend tinggal disambungkan satu per satu tanpa mengubah UI.
  */
 
-// Token Sanctum opsional (disimpan saat login/register nanti).
+// Token Sanctum opsional (disimpan saat login/register).
 const AUTH_TOKEN_KEY = 'goin-auth-token';
 
 function authHeaders() {
   const token = typeof localStorage !== 'undefined' ? localStorage.getItem(AUTH_TOKEN_KEY) : null;
   return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+export function clearAuthToken() {
+  if (typeof localStorage !== 'undefined') localStorage.removeItem(AUTH_TOKEN_KEY);
+}
+
+export async function registerAccount(name, email, password) {
+  try {
+    const res = await fetch(`${API_BASE}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ name, email, password, password_confirmation: password }),
+    });
+    if (!res.ok) throw new Error('register gagal');
+    const json = await res.json();
+    if (json.token) localStorage.setItem(AUTH_TOKEN_KEY, json.token);
+    return json.user ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function loginAccount(email, password) {
+  try {
+    const res = await fetch(`${API_BASE}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    if (!res.ok) throw new Error('login gagal');
+    const json = await res.json();
+    if (json.token) localStorage.setItem(AUTH_TOKEN_KEY, json.token);
+    return json.user ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function logoutAccount() {
+  try {
+    await fetch(`${API_BASE}/auth/logout`, {
+      method: 'POST',
+      headers: { Accept: 'application/json', ...authHeaders() },
+    });
+  } catch {
+    // Backend mungkin sedang offline; token lokal tetap dibersihkan.
+  }
+  clearAuthToken();
+}
+
+export async function fetchCurrentUser() {
+  try {
+    const res = await fetch(`${API_BASE}/auth/me`, {
+      headers: { Accept: 'application/json', ...authHeaders() },
+    });
+    if (!res.ok) throw new Error('unauthorized');
+    const json = await res.json();
+    return json.user ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export async function fetchCourses() {
